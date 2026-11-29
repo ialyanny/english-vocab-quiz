@@ -1,28 +1,25 @@
 # 交接檔
 
 ## ⏯️ 目前做到哪
-- 新增高中龍騰 B1 294字/294句 + B2 160字/160句，題庫擴充至 303+454=757 字
-- 範圍選擇：首頁新增「高二開學考」區塊（龍騰 B1 / B2 / 高中全部），與國中區互不干擾、可複選混考
-- 先前三項功能：成績紀錄可刪除、同姓名錯題加權、題數自訂 15/20/25/30/全部
-- JUL 103字 + KK 音標（`f45609e`）已上線
+- 讀取 `C:\Users\corni\Downloads\英文單字` 36 張照片，新增：
+  - **12月空中英語教室**：`DEC1`（Dec. 1–17，51 字 / 51 句 + KK）、`DEC2`（Dec. 17–31，51 字 / 51 句 + KK）
+  - **Level 4 課本 Unit 15 / 16 / 17**：主詞各 46 字 / 46 句 + KK，延伸字 `15-ext`（61 字）、`16-ext`（63 字）、`17-ext`（57 字）+ KK
+- 修復 `index.html` / `app.js` Bug 並升級介面：新增「🃏 先背單字（閃卡）」預習模式、快捷範圍列、姓名自動記住、答錯暫停與發音、「記住了，下一題」按鈕、選擇題去重與科目進度條修正
+- 徹底改版遊戲模式「單字大冒險」（`game.html` / `game.js` / `game-modes.js`）：全面解鎖自由選單元＋4 種模式（⚡ 閃電配對、⚔️ 無挫敗勇者對決、🃏 閃卡暖身、✍️ 拼字大師）、🐾 寵物養成進化、🎯 每日 15 字目標與寶箱、🏪 商店保底機制
 
 ## 🚦 目前狀態
-- 可運行：https://ialyanny.github.io/english-vocab-quiz/ 待部署
-- 已驗證：`node --check data.js/app.js` 通過，WORDS B1=294 B2=160，SENTENCES B1=294 B2=160，範圍混選、高中獨立出題
-- Git：本地 `data.js/index.html/app.js/AGENTS.md` 已改待 commit
+- 已驗證：`node --check` 通過（`data.js` / `app.js` / `game.js` / `game-modes.js`），資料完整性檢查通過（總計 2025 字、1435 句），瀏覽器實測 `index.html` 與 `game.html` 全流程 0 console error
+- Git：已 commit 並 push 至 `origin/main`（部署於 https://ialyanny.github.io/english-vocab-quiz/）
 
 ## ➡️ 下一步
-1. `git commit + push` 本次（高中 B1/B2 + 範圍 + 先前刪除/加權/題數），iPad 驗證高中單元獨立與混考
-2. 重建 WORD_IMAGES 配圖（目前仍對應舊清單，需按新 757 字重建）
+1. 於 iPad / 瀏覽器開啟線上版 https://ialyanny.github.io/english-vocab-quiz/ 確認新版生效（已加 `?v=3` 防快取）
+2. 如有需要可重建 `images.js`（目前維持不顯示舊圖片以避免誤導）
 
 ## ⚠️ 注意事項
-- 範圍邏輯：`app.js:80` getActiveUnits 自動合併國中/高中單元，`updateRangeCounts` 分別更新兩區計數
-- 高中 SENTENCES 由 Groq 120b 批次生成（每批 10 字），B1 294 句、B2 160 句，格式 {s,blank,base,zh}
-- 刪除：`renderRecords` 每筆加 `.rdel` 按鈕，`e.stopPropagation()` 防止觸發詳情，`deleteRecord(i)` 從 localStorage 刪除並同步
-- 加權：`getWrongWordsByName(name)` 歷史錯題按 count 排序，`weightedPick` 重複錯題 3 次後 shuffle 再取，確保不出現重複題
-- 題數：count-options 改五選一（15/20/25/30/全部），`questionCount=0` 為全部
+- `index.html` 與 `game.html` 均已加上 `?v=3` 防 iPad Safari 快取
+- 遊戲存檔仍沿用 `localStorage` `wordhero_<名字>`，向後相容舊存檔的金幣、等級、星星與裝備
 
 ## 🕐 最後更新
-- 時間：2026-08-27
-- 更新者：Muse Spark @ CORNI
-- Git push：⏳ 待推（高中 B1/B2 + 範圍 + 刪除 + 加權 + 題數）
+- 時間：2026-11-29
+- 更新者：Antigravity @ CORNI
+- Git push：✅ 已推送至 `origin/main`

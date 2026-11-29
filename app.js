@@ -38,12 +38,10 @@ let mode = "listen";    // 相容舊變數（單選時的首個）
 function syncModeVar() {
   const arr = Array.from(selectedModes);
   if (arr.includes("mixed")) mode = "mixed";
-  else if (arr.length === 1) mode = arr[0];
-  else mode = arr[0]; // 多選時 mode 取首個，實際以 selectedModes 為準
+  else mode = arr[0];
 }
 function getSelectedModes() {
   if (selectedModes.has("mixed")) return MIX_TYPES.slice();
-  // 若四項全選，視為混合
   if (MIX_TYPES.every(m => selectedModes.has(m))) return MIX_TYPES.slice();
   return Array.from(selectedModes).filter(m => MIX_TYPES.includes(m));
 }
@@ -55,21 +53,22 @@ function getModeLabel() {
 }
 function getKK(en, unit) {
   if (!en) return "";
-  if (typeof KK_BY_UNIT !== 'undefined') {
+  if (typeof KK_BY_UNIT !== "undefined") {
     if (unit && KK_BY_UNIT[unit] && KK_BY_UNIT[unit][en]) return KK_BY_UNIT[unit][en];
-    if (KK_BY_UNIT["JUL"] && KK_BY_UNIT["JUL"][en]) return KK_BY_UNIT["JUL"][en];
     for (const u in KK_BY_UNIT) { if (KK_BY_UNIT[u][en]) return KK_BY_UNIT[u][en]; }
   }
   return "";
 }
 let questionCount = 0;  // 0 = 全部
-let questions = [];     // 題目序列（索引）
+let questions = [];
 let qIndex = 0;
 let score = 0;
 let wrong = [];
-let hintLevel = 0;   // 0=未用 1=首字母 2=完整答案
-let hintUsed = false; // 是否曾使用過提示（用於計分）
-let reviewMode = false;   // 是否為錯題複習模式（結果頁不另存成績）
+let hintLevel = 0;
+let hintUsed = false;
+let reviewMode = false;
+let autoTimer = null;
+let lastReviewIdx = -1;
 
 const $ = id => document.getElementById(id);
 
@@ -78,74 +77,73 @@ function fmtScore(n) {
 }
 
 // ===== 範圍選擇 =====
-const HS0710_UNITS = ["05","06","07","08","09","10","11","12","13","14"];
+const HS0710_UNITS = ["05","06","07","08","09","10","11","12","13","14","15","16","17"];
 const JUL_UNITS = ["JUL"];
 const G5UNITS = ["高2"];
-const SUBJECT_UNITS = ["國文","數學","自然","社會","英文"];   // 開學考五科
+const SUBJECT_UNITS = ["國文","數學","自然","社會","英文"];
 const HSEXAM_UNITS = ["國文","數學","自然","社會","英文","B1","B2"];
-const JH_UNITS = ["會考國文","會考英文","會考數學","會考社會","會考自然"];   // 國中會考五科
-const SEP_UNITS = [];   // 9月空中英語：已從首頁移除（資料保留於 data.js，恢復只需改回 ["SEP"] 並加回按鈕）
-const NOV_UNITS = ["NOV1","NOV2"];   // 11月空中英語（兩階段）
-const ALL_UNITS = [...HS0710_UNITS, ...JH_UNITS, ...SEP_UNITS, ...NOV_UNITS];
-// 延伸單字：主詞為主，延伸以較低權重穿插（約 20-30%）
-const EXT_UNITS = ["05-ext", "06-ext", "11-ext", "12-ext", "13-ext", "14-ext"];
+const JH_UNITS = ["會考國文","會考英文","會考數學","會考社會","會考自然"];
+const SEP_UNITS = [];
+const NOV_UNITS = ["NOV1","NOV2"];
+const DEC_UNITS = ["DEC1","DEC2"];
+const ALL_UNITS = [...HS0710_UNITS, ...JH_UNITS, ...SEP_UNITS, ...NOV_UNITS, ...DEC_UNITS];
+const EXT_UNITS = ["05-ext", "06-ext", "11-ext", "12-ext", "13-ext", "14-ext", "15-ext", "16-ext", "17-ext"];
 
-let selectedUnits = new Set(); // 可複選：HS0710、JH，或各單獨單元
+let selectedUnits = new Set();
+
 function getActiveUnits() {
   const units = Array.from(selectedUnits);
-  let expanded = [];
+  const expanded = [];
   units.forEach(u => {
-    if (u === "ALL") return; // 「全部」只是 UI 標記，不是真實單元
+    if (u === "ALL") return;
     if (u === "HS0710") expanded.push(...HS0710_UNITS);
     else if (u === "JH") expanded.push(...JH_UNITS);
     else expanded.push(u);
   });
-  return [...new Set(expanded)]; // 去重：「全部」會同時選入 JH 分類與各科，避免題庫重複
+  return [...new Set(expanded)];
 }
-// 某單元題數（英文單字/句子 or 科目題庫）
+
 function unitQuestionCount(u) {
-  if (SUBJECT_QUESTIONS[u]) return SUBJECT_QUESTIONS[u].length;
+  if (typeof SUBJECT_QUESTIONS !== "undefined" && SUBJECT_QUESTIONS[u]) return SUBJECT_QUESTIONS[u].length;
   let n = 0;
-  if (WORDS_BY_UNIT[u]) n += WORDS_BY_UNIT[u].length;
-  if (SENTENCES_BY_UNIT[u]) n += SENTENCES_BY_UNIT[u].length;
+  if (typeof WORDS_BY_UNIT !== "undefined" && WORDS_BY_UNIT[u]) n += WORDS_BY_UNIT[u].length;
+  if (typeof SENTENCES_BY_UNIT !== "undefined" && SENTENCES_BY_UNIT[u]) n += SENTENCES_BY_UNIT[u].length;
   return n;
 }
+
 function getFilteredWords() {
   const units = getActiveUnits();
   let out = [];
   units.forEach(u => { if (WORDS_BY_UNIT[u]) out = out.concat(WORDS_BY_UNIT[u].map(w => ({ w, unit: u }))); });
   return out;
 }
+
 function getFilteredSentences() {
   const units = getActiveUnits();
   let out = [];
   units.forEach(u => { if (SENTENCES_BY_UNIT[u]) out = out.concat(SENTENCES_BY_UNIT[u].map(s => ({ s, unit: u }))); });
   return out;
 }
+
 function updateRangeCounts() {
-  // 各按鈕計數全部由資料動態計算（子按鈕顯示該單元完整題數：單字＋句子）
   const perUnit = u => unitQuestionCount(u);
-  [...HS0710_UNITS, ...SEP_UNITS, ...NOV_UNITS, ...JH_UNITS].forEach(u => {
+  [...HS0710_UNITS, ...SEP_UNITS, ...NOV_UNITS, ...DEC_UNITS, ...JH_UNITS].forEach(u => {
     const e = document.getElementById("cnt-" + u);
     if (e) e.textContent = perUnit(u) + " 題";
   });
 
-  // 高中英文單字小考分類
-  const hs0710Count = HS0710_UNITS.reduce((a,u)=>a+perUnit(u),0);
+  const hs0710Count = HS0710_UNITS.reduce((a, u) => a + perUnit(u), 0);
   const e0710 = document.getElementById("cnt-HS0710");
   if (e0710) e0710.textContent = hs0710Count + " 題";
 
-  // 國中會考分類
-  const jhCount = JH_UNITS.reduce((a,u)=>a+perUnit(u),0);
+  const jhCount = JH_UNITS.reduce((a, u) => a + perUnit(u), 0);
   const ejh = document.getElementById("cnt-JH");
   if (ejh) ejh.textContent = jhCount + " 題";
 
-  // 全部
-  const allCount = ALL_UNITS.reduce((a,u)=>a+perUnit(u),0);
+  const allCount = ALL_UNITS.reduce((a, u) => a + perUnit(u), 0);
   const eall = document.getElementById("cnt-ALL");
   if (eall) eall.textContent = allCount + " 題";
 
-  // 停用空的單元
   document.querySelectorAll(".range-btn[data-unit]").forEach(b => {
     const u = b.dataset.unit;
     if (u === "ALL") return;
@@ -159,35 +157,35 @@ function updateRangeCounts() {
   });
   updateFooter();
 }
+
 function updateFooter() {
   const w = getFilteredWords().length;
   const s = getFilteredSentences().length;
   let subj = 0;
-  const active = getActiveUnits();
-  active.forEach(u => { if (SUBJECT_QUESTIONS[u]) subj += SUBJECT_QUESTIONS[u].length; });
+  getActiveUnits().forEach(u => { if (typeof SUBJECT_QUESTIONS !== "undefined" && SUBJECT_QUESTIONS[u]) subj += SUBJECT_QUESTIONS[u].length; });
   const el = document.querySelector(".footer");
   if (el) {
+    if (w === 0 && s === 0 && subj === 0) {
+      el.textContent = "請先點選上方範圍（可複選或用快捷鈕），再背單字或開始測驗";
+      return;
+    }
     let txt = `已選範圍：單字 ${w} 題・句子 ${s} 題`;
     if (subj > 0) txt += `・科目 ${subj} 題`;
     txt += `・點喇叭可發音`;
     el.textContent = txt;
   }
 }
-setTimeout(updateRangeCounts, 100);
 
 const rangeContainer = document.getElementById("range-options");
 
 function updateRangeUI() {
-  // HS0710 category: selected = has subunits selected, expanded = UI expanded state
   const hs0710Btn = document.querySelector('.category-toggle[data-category="HS0710"]');
   if (hs0710Btn) {
     const hasSubunits = HS0710_UNITS.some(u => selectedUnits.has(u));
     hs0710Btn.classList.toggle("selected", hasSubunits);
-    // expanded state is managed by click handler, just sync submenu visibility
     const subEl = document.getElementById("sub-HS0710");
     if (subEl) subEl.style.display = hs0710Btn.classList.contains("expanded") ? "grid" : "none";
   }
-  // JH category (國中會考)
   const jhBtn = document.querySelector('.category-toggle[data-category="JH"]');
   if (jhBtn) {
     const hasSubunits = JH_UNITS.some(u => selectedUnits.has(u));
@@ -195,40 +193,31 @@ function updateRangeUI() {
     const subEl = document.getElementById("sub-JH");
     if (subEl) subEl.style.display = jhBtn.classList.contains("expanded") ? "grid" : "none";
   }
-  // 子單元按鈕狀態 (07,08,09,10, 會考五科)
   document.querySelectorAll(".sub-btn").forEach(btn => {
-    const u = btn.dataset.unit;
-    btn.classList.toggle("selected", selectedUnits.has(u));
+    btn.classList.toggle("selected", selectedUnits.has(btn.dataset.unit));
   });
-  // 獨立單元按鈕（9月／11月空中英語）
   document.querySelectorAll(".solo-unit").forEach(btn => {
     btn.classList.toggle("selected", selectedUnits.has(btn.dataset.unit));
   });
-  // 全部按鈕
   const allBtn = document.querySelector('.range-btn[data-unit="ALL"]');
   if (allBtn) allBtn.classList.toggle("selected", selectedUnits.has("ALL"));
-  // 停用空單元
-  document.querySelectorAll(".range-btn[data-unit]").forEach(b => {
-    const u = b.dataset.unit;
-    if (u === "ALL") return;
-    if (unitQuestionCount(u) === 0) {
-      b.disabled = true; b.title = "此單元尚未建置";
-    } else { b.disabled = false; b.title = ""; }
-  });
+}
+
+function syncCategoryFlags() {
+  if (HS0710_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("HS0710");
+  else selectedUnits.delete("HS0710");
+
+  if (JH_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("JH");
+  else selectedUnits.delete("JH");
+
+  if (ALL_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("ALL");
+  else selectedUnits.delete("ALL");
 }
 
 function toggleSubUnit(u) {
-  if (selectedUnits.has(u)) {
-    selectedUnits.delete(u);
-  } else {
-    selectedUnits.add(u);
-  }
-  // If all HS subunits selected, add category for UI (auto-collapse)
-  if (HS0710_UNITS.every(x => selectedUnits.has(x))) {
-    selectedUnits.add("HS0710");
-  } else {
-    selectedUnits.delete("HS0710");
-  }
+  if (selectedUnits.has(u)) selectedUnits.delete(u);
+  else selectedUnits.add(u);
+  syncCategoryFlags();
 }
 
 function toggleAll() {
@@ -238,12 +227,31 @@ function toggleAll() {
     selectedUnits.clear();
     selectedUnits.add("ALL");
     selectedUnits.add("HS0710");
+    HS0710_UNITS.forEach(u => selectedUnits.add(u));
     selectedUnits.add("JH");
     JH_UNITS.forEach(u => selectedUnits.add(u));
     SEP_UNITS.forEach(u => selectedUnits.add(u));
     NOV_UNITS.forEach(u => selectedUnits.add(u));
+    DEC_UNITS.forEach(u => selectedUnits.add(u));
   }
 }
+
+function selectQuickUnits(units, expandCategory) {
+  selectedUnits.clear();
+  units.forEach(u => selectedUnits.add(u));
+  syncCategoryFlags();
+  if (expandCategory) {
+    const catBtn = document.querySelector(`.category-toggle[data-category="${expandCategory}"]`);
+    if (catBtn && !catBtn.classList.contains("expanded")) catBtn.classList.add("expanded");
+  }
+  updateRangeUI();
+  updateRangeCounts();
+}
+
+$("quick-dec")?.addEventListener("click", () => selectQuickUnits(["DEC1", "DEC2"]));
+$("quick-u1517")?.addEventListener("click", () => selectQuickUnits(["15", "16", "17"], "HS0710"));
+$("quick-nov")?.addEventListener("click", () => selectQuickUnits(["NOV1", "NOV2"]));
+$("quick-clear")?.addEventListener("click", () => selectQuickUnits([]));
 
 rangeContainer.addEventListener("click", (e) => {
   const btn = e.target.closest(".range-btn");
@@ -251,33 +259,46 @@ rangeContainer.addEventListener("click", (e) => {
   const cat = btn.dataset.category;
   const unit = btn.dataset.unit;
   if (cat) {
-    // Category button (HS0710 / JH): toggle expanded state for UI only
     if (cat === "HS0710" || cat === "JH") {
       btn.classList.toggle("expanded");
       const subEl = document.getElementById("sub-" + cat);
       if (subEl) subEl.style.display = btn.classList.contains("expanded") ? "grid" : "none";
       updateFooter();
-      updateRangeCounts();
       return;
     }
+  } else if (unit === "ALL") {
+    toggleAll();
+  } else if (unit) {
+    toggleSubUnit(unit);
   }
-  else if (unit === "ALL") { toggleAll(); }
-  else if (unit) { toggleSubUnit(unit); }
   updateRangeUI();
-  updateFooter();
   updateRangeCounts();
 });
+
+// 姓名記憶初始化
+const NAME_KEY = "vocab_last_name";
+const nameInput = $("name-input");
+if (nameInput) {
+  try {
+    nameInput.value = localStorage.getItem(NAME_KEY) || localStorage.getItem("wordhero_last") || "";
+    nameInput.addEventListener("input", () => {
+      const v = nameInput.value.trim();
+      try {
+        localStorage.setItem(NAME_KEY, v);
+        if (v) localStorage.setItem("wordhero_last", v);
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
 
 // 初始預設
 setTimeout(() => {
   updateRangeUI();
-  updateFooter();
   updateRangeCounts();
-}, 100);
+}, 60);
 
 // ===== 首頁 UI =====
 const modeBtns = document.querySelectorAll(".mode-btn");
-// 初始化預設選聽音寫字
 document.querySelector('.mode-btn[data-mode="listen"]')?.classList.add("selected");
 modeBtns.forEach(b => b.addEventListener("click", () => {
   const m = b.dataset.mode;
@@ -301,7 +322,7 @@ modeBtns.forEach(b => b.addEventListener("click", () => {
       document.querySelector('.mode-btn[data-mode="mixed"]')?.classList.remove("selected");
     }
     if (selectedModes.has(m)) {
-      if (selectedModes.size === 1) return; // 至少保留一項
+      if (selectedModes.size === 1) return;
       selectedModes.delete(m);
       b.classList.remove("selected");
     } else {
@@ -315,6 +336,7 @@ modeBtns.forEach(b => b.addEventListener("click", () => {
   }
   syncModeVar();
 }));
+
 const countBtns = document.querySelectorAll(".count-btn");
 countBtns.forEach(b => b.addEventListener("click", () => {
   countBtns.forEach(x => x.classList.remove("selected"));
@@ -327,6 +349,11 @@ $("start-btn").addEventListener("click", () => {
   startQuiz();
 });
 
+$("study-btn").addEventListener("click", () => {
+  primeSpeech();
+  startStudy();
+});
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -336,17 +363,137 @@ function shuffle(arr) {
   return a;
 }
 
+// ===== 單字卡預習模式 =====
+let studyState = null;
+
+function findSentenceForWord(en, unit) {
+  const baseUnit = unit ? unit.replace(/-ext$/, "") : "";
+  if (unit && SENTENCES_BY_UNIT[unit]) {
+    const f = SENTENCES_BY_UNIT[unit].find(s => s.base === en || s.blank === en);
+    if (f) return f;
+  }
+  if (baseUnit && SENTENCES_BY_UNIT[baseUnit]) {
+    const f = SENTENCES_BY_UNIT[baseUnit].find(s => s.base === en || s.blank === en);
+    if (f) return f;
+  }
+  for (const s of SENTENCES) {
+    if (s.base === en || s.blank === en) return s;
+  }
+  return null;
+}
+
+function startStudy() {
+  const fWords = getFilteredWords();
+  if (fWords.length === 0) {
+    alert(selectedUnits.size === 0 ? "請先選擇要背的英文單字範圍" : "閃卡預習僅支援英文單字範圍喔！");
+    return;
+  }
+  const list = questionCount > 0 && questionCount < fWords.length
+    ? shuffle(fWords).slice(0, questionCount)
+    : fWords.slice();
+  studyState = {
+    queue: list,
+    total: list.length,
+    learned: 0,
+    flipped: false
+  };
+  $("fc-stage").style.display = "";
+  $("fc-done").style.display = "none";
+  show("screen-study");
+  renderStudyCard();
+}
+
+function renderStudyCard() {
+  const S = studyState;
+  if (!S || S.queue.length === 0) {
+    $("fc-stage").style.display = "none";
+    $("fc-done").style.display = "";
+    $("fc-done-sub").textContent = `已完成 ${S ? S.learned : 0} 個單字預習，現在考考看效果最好！`;
+    $("fc-bar").style.width = "100%";
+    return;
+  }
+  const cur = S.queue[0];
+  const [en, zh] = cur.w;
+  const kk = getKK(en, cur.unit);
+  const sent = findSentenceForWord(en, cur.unit);
+
+  S.flipped = false;
+  $("fc-card").classList.remove("flipped");
+  $("fc-progress").textContent = `剩餘 ${S.queue.length} 張（共 ${S.total} 張）`;
+  $("fc-learned").textContent = `✅ 已熟記 ${S.learned}`;
+  $("fc-bar").style.width = (S.learned / S.total * 100) + "%";
+
+  $("fc-word").textContent = en;
+  $("fc-kk").textContent = kk || "";
+  $("fc-zh").textContent = zh;
+  $("fc-zh").style.display = "none";
+
+  const sentEl = $("fc-sent");
+  if (sent) {
+    const enHtml = sent.s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace("{blank}", `<b>${sent.blank}</b>`);
+    const zhHtml = sent.zh.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    sentEl.innerHTML = `<div>${enHtml}</div><div class="fc-sent-zh">${zhHtml}</div>`;
+  } else {
+    sentEl.innerHTML = "";
+  }
+  sentEl.style.display = "none";
+  $("fc-tip").textContent = "👆 點一下卡片翻面看中文與例句";
+  setTimeout(() => speak(en), 150);
+}
+
+$("fc-speak-btn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (studyState && studyState.queue.length > 0) speak(studyState.queue[0].w[0]);
+});
+
+$("fc-card")?.addEventListener("click", () => {
+  if (!studyState || studyState.queue.length === 0) return;
+  studyState.flipped = !studyState.flipped;
+  $("fc-card").classList.toggle("flipped", studyState.flipped);
+  $("fc-zh").style.display = studyState.flipped ? "" : "none";
+  const hasSent = $("fc-sent").innerHTML !== "";
+  $("fc-sent").style.display = (studyState.flipped && hasSent) ? "" : "none";
+  $("fc-tip").textContent = studyState.flipped ? "👆 再點一下翻回正面" : "👆 點一下卡片翻面看中文與例句";
+});
+
+$("fc-again-btn")?.addEventListener("click", () => {
+  if (!studyState || studyState.queue.length === 0) return;
+  const cur = studyState.queue.shift();
+  const insertPos = Math.min(studyState.queue.length, 3);
+  studyState.queue.splice(insertPos, 0, cur);
+  renderStudyCard();
+});
+
+$("fc-know-btn")?.addEventListener("click", () => {
+  if (!studyState || studyState.queue.length === 0) return;
+  studyState.queue.shift();
+  studyState.learned++;
+  renderStudyCard();
+});
+
+$("fc-home-btn")?.addEventListener("click", () => {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  show("screen-home");
+});
+$("fc-restart-btn")?.addEventListener("click", () => startStudy());
+$("fc-to-quiz-btn")?.addEventListener("click", () => {
+  primeSpeech();
+  startQuiz();
+});
+
+// ===== 出題引擎 =====
 function startQuiz() {
+  clearTimeout(autoTimer);
   qIndex = 0; score = 0; wrong = [];
   reviewMode = false;
-  let fWords = getFilteredWords();       // [{w:[en,zh],unit}]
-  const fSents = getFilteredSentences();   // [{s:{...},unit}]
+  let fWords = getFilteredWords();
+  const fSents = getFilteredSentences();
 
   const active = getActiveUnits();
-  const subjActive = active.filter(u => SUBJECT_QUESTIONS[u]);
+  const subjActive = active.filter(u => typeof SUBJECT_QUESTIONS !== "undefined" && SUBJECT_QUESTIONS[u]);
   const hasEnglish = fWords.length > 0 || fSents.length > 0;
 
-  // 延伸穿插：有選到主單元就把對應 -ext 以低權重混入（主詞為主，延伸約 20-30% 穿插）
   EXT_UNITS.forEach(ext => {
     const base = ext.split("-")[0];
     if (active.includes(base) && WORDS_BY_UNIT[ext]) {
@@ -355,14 +502,15 @@ function startQuiz() {
     }
   });
 
-  // 取得同姓名錯題加權清單
   const stuName = ($("name-input")?.value || "").trim();
   const wrongPool = getWrongWordsByName(stuName);
 
   const modes = getSelectedModes();
-  if (!hasEnglish && subjActive.length === 0) { alert(selectedUnits.size === 0 ? "請先在上方選擇要考的範圍" : "此範圍尚未有題目"); return; }
+  if (!hasEnglish && subjActive.length === 0) {
+    alert(selectedUnits.size === 0 ? "請先在上方選擇要考的範圍" : "此範圍尚未有題目");
+    return;
+  }
   if (subjActive.length > 0 && hasEnglish) {
-    // 混合範圍（英文單字＋科目）：兩邊各約一半合併出題；題數選「全部」則全收
     const N = questionCount === 0 ? 0 : questionCount;
     const nSubj = N === 0 ? 0 : Math.ceil(N / 2);
     const nEng = N === 0 ? 0 : N - nSubj;
@@ -388,13 +536,11 @@ function startQuiz() {
   renderQuestion();
 }
 
-// 英文出題（不碰 DOM，回傳題目陣列；budget 0 = 全部）
 function buildEnglishPicks(fWords, fSents, modes, wrongPool, budget) {
   const wrongSet = new Set(wrongPool.map(w => w.base));
 
   function weightedPick(pool, n, isSent) {
-    if (n >= pool.length) return pool.slice();
-    // 建立加權索引：錯題重複 3 次，其餘 1 次；延伸單字（EXT_UNITS）權重僅主詞 1/4
+    if (n >= pool.length) return shuffle(pool.slice());
     let weighted = [];
     pool.forEach((item, i) => {
       const base = isSent ? item.s.blank : item.w[0];
@@ -441,11 +587,10 @@ function buildEnglishPicks(fWords, fSents, modes, wrongPool, budget) {
   }
 }
 
-// 目前題目的單字資料（支援三種：{type, idx} 舊、{type, snap} 複習、{type, entry} 範圍過濾）
 function curEntry() {
   const q = questions[qIndex];
-  if (q.snap) return q.snap;   // 複習快照 {base, zh, s?, blank?}
-  if (q.entry) return q.entry; // 範圍過濾後的實際資料 ([en,zh] 或 {s,blank,base,zh})
+  if (q.snap) return q.snap;
+  if (q.entry) return q.entry;
   return q.type === "sentence" ? SENTENCES[q.idx] : WORDS[q.idx];
 }
 
@@ -454,14 +599,35 @@ function show(id) {
   $(id).classList.add("active");
 }
 
-// ===== 題目 =====
-// 選項：正確答案 en（listen/聽音）或 zh（en2zh/英中），干擾項取中文不同者
+// ===== 題目渲染 =====
+// 選項：優先從已選範圍挑選並以 Set 去重，不足再由全庫補足
 function buildChoices(en, zh, isZh) {
-  const others = WORDS.filter(w => w[1] !== zh);
-  const dist = shuffle(others).slice(0, 3);
   const correct = isZh ? zh : en;
-  const choices = shuffle([correct, ...dist.map(w => isZh ? w[1] : w[0])]);
-  return choices;
+  const fieldIdx = isZh ? 1 : 0;
+  const seen = new Set([correct]);
+  const dist = [];
+
+  const scoped = shuffle(getFilteredWords().map(x => x.w));
+  for (const w of scoped) {
+    const val = w[fieldIdx];
+    if (!seen.has(val)) {
+      seen.add(val);
+      dist.push(val);
+      if (dist.length >= 3) break;
+    }
+  }
+  if (dist.length < 3) {
+    const global = shuffle(WORDS);
+    for (const w of global) {
+      const val = w[fieldIdx];
+      if (!seen.has(val)) {
+        seen.add(val);
+        dist.push(val);
+        if (dist.length >= 3) break;
+      }
+    }
+  }
+  return shuffle([correct, ...dist]);
 }
 
 function renderQuestion() {
@@ -475,7 +641,6 @@ function renderQuestion() {
   const nbEl = $("next-btn");
   nbEl.classList.remove("pulse");
 
-  // 重置提醒狀態
   hintLevel = 0;
   hintUsed = false;
   const hintBtn = $("hint-btn");
@@ -484,7 +649,6 @@ function renderQuestion() {
   hintBtn.style.display = "";
   $("hint-box").textContent = "";
 
-  // 圖片已全面移除（WORD_IMAGES 仍對應舊清單，為避免誤導，所有題型皆不顯示圖片）
   const imgWrap = document.querySelector(".word-img-wrap");
   imgWrap.classList.remove("show");
 
@@ -494,7 +658,13 @@ function renderQuestion() {
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
   $("next-btn").style.display = "none";
-  $("zh-hint").textContent = "";
+
+  // 重置 #zh-hint 樣式避免殘留
+  const zhHint = $("zh-hint");
+  zhHint.textContent = "";
+  zhHint.style.color = "";
+  zhHint.style.fontSize = "";
+  zhHint.style.fontFamily = "";
 
   const box = $("options");
   box.innerHTML = "";
@@ -512,13 +682,14 @@ function renderQuestion() {
   } else if (q.type === "en2zh") {
     $("qtype-tag").textContent = "🇬🇧 英 → 中";
     $("qword").textContent = en;
-    // 顯示 KK 音標（僅 JUL 目前有）
     const kk = getKK(en, q.unit);
-    $("zh-hint").textContent = kk || "";
-    $("zh-hint").style.color = kk ? "#64748b" : "";
-    $("zh-hint").style.fontSize = kk ? "1.05rem" : "";
-    $("zh-hint").style.fontFamily = kk ? "'Times New Roman', serif" : "";
-    $("hint-btn").style.display = "none";   // 答案為中文，不提供提醒
+    zhHint.textContent = kk || "";
+    if (kk) {
+      zhHint.style.color = "#64748b";
+      zhHint.style.fontSize = "1.05rem";
+      zhHint.style.fontFamily = "'Times New Roman', serif";
+    }
+    $("hint-btn").style.display = "none";
     const choices = buildChoices(en, zh, true);
     choices.forEach(c => {
       const b = document.createElement("button");
@@ -533,12 +704,12 @@ function renderQuestion() {
     $("speak-btn").style.display = "none";
     $("speak-hint").textContent = "";
     setupTyping(en, en);
-  } else { // sentence
+  } else {
     $("qtype-tag").textContent = "📝 句子填空";
     const s = q.snap ? q.snap : (q.entry ? q.entry : SENTENCES[q.idx]);
     const display = s.s.replace("{blank}", '<span class="blank">＿＿＿＿</span>');
     $("qword").innerHTML = display;
-    $("zh-hint").textContent = "💡 " + s.zh;
+    zhHint.textContent = "💡 " + s.zh;
     setupTyping(s.blank, s.base);
   }
 }
@@ -550,6 +721,7 @@ function setupTyping(blankWord, baseWord) {
   input.value = "";
   input.className = "type-input";
   input.disabled = false;
+  input.placeholder = "輸入英文單字…";
   input.focus();
   $("check-btn").onclick = () => checkTyping(input, blankWord, baseWord);
   input.onkeydown = e => {
@@ -558,13 +730,32 @@ function setupTyping(blankWord, baseWord) {
 }
 
 function norm(s) {
-  return s.trim().toLowerCase().replace(/[.,!?'"]+$/, "");
+  return String(s || "")
+    .replace(/\(.*?\)/g, "")
+    .replace(/[’‘]/g, "'")
+    .trim()
+    .toLowerCase()
+    .replace(/[.,!?'"]+$/, "")
+    .replace(/\s+/g, " ");
+}
+
+function typedOk(raw, blankWord, baseWord) {
+  const val = norm(raw);
+  if (!val) return false;
+  const targets = [blankWord, baseWord].flatMap(t => String(t || "").split("/"));
+  return targets.some(t => norm(t) === val);
 }
 
 function checkTyping(input, blankWord, baseWord) {
   if (input.disabled) return;
-  const val = norm(input.value);
-  const ok = val === norm(blankWord) || val === norm(baseWord);
+  if (!input.value.trim()) {
+    const fb = $("feedback");
+    fb.className = "feedback no";
+    fb.textContent = "💡 請先輸入英文單字再送出喔！";
+    input.focus();
+    return;
+  }
+  const ok = typedOk(input.value, blankWord, baseWord);
   const correctLabel = blankWord === baseWord ? baseWord : `${baseWord}（${blankWord}）`;
   input.disabled = true;
   if (ok) {
@@ -577,22 +768,19 @@ function checkTyping(input, blankWord, baseWord) {
   try { input.blur(); } catch (e) {}
 }
 
-// 選擇題作答（b:被點按鈕, chosen:選的文字, correct:正確文字）
 function answer(btn, chosen, correctLabel) {
   const optBtns = document.querySelectorAll(".opt");
+  if ([...optBtns].some(b => b.classList.contains("disabled"))) return;
   optBtns.forEach(b => b.classList.add("disabled"));
   const isRight = chosen === correctLabel;
   optBtns.forEach(b => {
     if (b.textContent === correctLabel) b.classList.add("correct");
   });
   if (!isRight) btn.classList.add("wrong");
-  const entry = curEntry();
-  const en = entry.base !== undefined ? entry.base : entry[0];
   if (isRight) {
     finalize(true, "✓ 答對了！", "");
   } else {
     finalize(false, `✗ 正確答案是「${correctLabel}」`, "");
-    if (questions[qIndex].type === "listen") setTimeout(() => speak(en), 400);
   }
 }
 
@@ -601,6 +789,7 @@ function finalize(isRight, fbText, rawAnswer) {
   const stuName = ($("name-input")?.value || "").trim();
   let correctCountKey = null;
   let wrongSnap = null;
+  let speakWord = null;
 
   if (q.type === "subject") {
     correctCountKey = q.unit + "::" + q.q.q;
@@ -608,6 +797,7 @@ function finalize(isRight, fbText, rawAnswer) {
   } else {
     const entry = curEntry();
     const en = entry.base !== undefined ? entry.base : entry[0];
+    speakWord = en;
     correctCountKey = en;
     if (!isRight) {
       const zh = entry.base !== undefined ? entry.zh : entry[1];
@@ -619,16 +809,18 @@ function finalize(isRight, fbText, rawAnswer) {
 
   if (isRight) {
     score += hintUsed ? 0.5 : 1;
-    // 記錄答對次數，用於降低錯題權重
     if (stuName && correctCountKey) {
       const key = (q.type === "subject" ? `correct_subj_${stuName}` : `correct_${stuName}`);
-      const counts = JSON.parse(localStorage.getItem(key)) || {};
-      counts[correctCountKey] = (counts[correctCountKey] || 0) + 1;
-      localStorage.setItem(key, JSON.stringify(counts));
+      try {
+        const counts = JSON.parse(localStorage.getItem(key)) || {};
+        counts[correctCountKey] = (counts[correctCountKey] || 0) + 1;
+        localStorage.setItem(key, JSON.stringify(counts));
+      } catch (e) {}
     }
   } else if (wrongSnap) {
     wrong.push(wrongSnap);
   }
+
   const fb = $("feedback");
   fb.className = isRight ? "feedback ok" : "feedback no";
   fb.textContent = fbText;
@@ -637,27 +829,28 @@ function finalize(isRight, fbText, rawAnswer) {
 
   const last = qIndex === questions.length - 1;
   const nb = $("next-btn");
-  nb.textContent = last ? "看結果 🎉" : "下一題 ▶";
-  nb.style.display = "";
+  nb.textContent = last ? "看結果 🎉" : (isRight ? "下一題 ▶" : "記住了，下一題 ▶");
+  nb.style.display = "block";
   nb.classList.add("pulse");
 
-  // 自動跳下一題（讓小朋友看得到對錯後自動繼續）
   clearTimeout(autoTimer);
-  autoTimer = setTimeout(() => {
-    nb.classList.remove("pulse");
-    goNext();
-  }, 1200);
+  if (isRight) {
+    autoTimer = setTimeout(() => {
+      nb.classList.remove("pulse");
+      goNext();
+    }, 1000);
+  } else if (speakWord) {
+    setTimeout(() => speak(speakWord), 250);
+  }
 }
 
-// ===== 科目測驗引擎（國文/數學/自然/社會）=====
-// 科目出題（不碰 DOM，回傳題目陣列；budget 0 = 全部）
+// ===== 科目測驗引擎（國文/數學/自然/社會/英文） =====
 function buildSubjectPicks(subjActive, stuName, budget) {
-  let pool = [];
+  const pool = [];
   subjActive.forEach(subj => {
     (SUBJECT_QUESTIONS[subj] || []).forEach(q => pool.push({ type: "subject", q, unit: subj }));
   });
   if (pool.length === 0) return [];
-  // 同姓名錯題加權：曾答錯的題目（以「科目+題幹」為 key）重複出現
   const wrongSubj = getWrongSubjectByName(stuName);
   const wrongSet = new Set(wrongSubj.map(w => w.key));
   let weighted = [];
@@ -668,7 +861,7 @@ function buildSubjectPicks(subjActive, stuName, budget) {
   });
   weighted = shuffle(weighted);
   const picked = new Set();
-  let chosen = [];
+  const chosen = [];
   const limit = budget === 0 ? Infinity : budget;
   for (const idx of weighted) {
     if (picked.has(idx)) continue;
@@ -679,22 +872,16 @@ function buildSubjectPicks(subjActive, stuName, budget) {
   return chosen;
 }
 
-function startSubjectQuiz(subjActive) {
-  const stuName = ($("name-input")?.value || "").trim();
-  const chosen = buildSubjectPicks(subjActive, stuName, questionCount);
-  if (chosen.length === 0) { alert("此科目尚未有題目"); return; }
-  questions = chosen;
-  show("screen-quiz");
-  renderQuestion();
-}
-
 function renderSubjectQuestion() {
   const q = questions[qIndex];
   const item = q.q;
   clearTimeout(autoTimer);
   $("next-btn").classList.remove("pulse");
 
-  // 重置提醒狀態（科目題不提供英文式提示）
+  $("progress-text").textContent = `第 ${qIndex + 1} / ${questions.length} 題`;
+  $("score-text").textContent = `✓ ${fmtScore(score)}`;
+  $("bar-fill").style.width = ((qIndex) / questions.length * 100) + "%";
+
   hintLevel = 0; hintUsed = false;
   const hintBtn = $("hint-btn");
   hintBtn.classList.remove("used");
@@ -702,7 +889,6 @@ function renderSubjectQuestion() {
   hintBtn.style.display = "none";
   $("hint-box").textContent = "";
 
-  // 隱藏英文專用元件
   $("speak-btn").style.display = "none";
   $("speak-hint").textContent = "";
   document.querySelector(".word-img-wrap").classList.remove("show");
@@ -718,7 +904,6 @@ function renderSubjectQuestion() {
 
   const typeName = { single: "☝️ 單選題", multi: "✋ 多選題", fill: "✍️ 填空題", calc: "🧮 計算題" }[item.type] || "題目";
   $("qtype-tag").textContent = `📘 ${q.unit}｜${typeName}`;
-  // 閱讀文章
   let html = "";
   if (item.passage) html += `<div class="subj-passage">${item.passage}</div>`;
   if (item.image) html += `<div class="subj-image"><img src="${item.image}" alt="示意圖"></div>`;
@@ -727,7 +912,6 @@ function renderSubjectQuestion() {
 
   const box = $("options");
   if (item.type === "single" || item.type === "multi") {
-    // 每次出題隨機打亂選項順序，答案位置不固定
     const order = shuffle(item.options.map((_, i) => i));
     q._optOrder = order;
     order.forEach((oi, k) => {
@@ -735,9 +919,7 @@ function renderSubjectQuestion() {
       b.className = "opt";
       b.textContent = String.fromCharCode(65 + k) + ". " + item.options[oi];
       if (item.type === "multi") {
-        b.addEventListener("click", () => {
-          b.classList.toggle("chosen");
-        });
+        b.addEventListener("click", () => b.classList.toggle("chosen"));
       } else {
         b.addEventListener("click", () => checkSubjectSingle(b, k));
       }
@@ -748,10 +930,14 @@ function renderSubjectQuestion() {
       submit.className = "check-btn";
       submit.textContent = "送出 ✓";
       submit.style.marginTop = "10px";
-      submit.addEventListener("click", () => checkSubjectMulti());
+      submit.addEventListener("click", () => {
+        if (submit.disabled) return;
+        submit.disabled = true;
+        checkSubjectMulti();
+      });
       box.appendChild(submit);
     }
-  } else { // fill / calc
+  } else {
     const wrap = $("type-wrap");
     wrap.style.display = "block";
     const input = $("type-input");
@@ -765,14 +951,9 @@ function renderSubjectQuestion() {
   }
 }
 
-function subjectCorrectKey(item) {
-  if (item.type === "single") return [item.answer];
-  if (item.type === "multi") return item.answer.slice().sort();
-  return null;
-}
-
 function checkSubjectSingle(btn, k) {
   const optBtns = document.querySelectorAll(".opt");
+  if ([...optBtns].some(b => b.classList.contains("disabled"))) return;
   optBtns.forEach(b => b.classList.add("disabled"));
   const qq = questions[qIndex];
   const order = qq._optOrder;
@@ -805,11 +986,17 @@ function checkSubjectMulti() {
 
 function checkSubjectFill(input) {
   if (input.disabled) return;
+  if (!input.value.trim()) {
+    const fb = $("feedback");
+    fb.className = "feedback no";
+    fb.textContent = "💡 請先輸入答案再送出喔！";
+    input.focus();
+    return;
+  }
   const item = questions[qIndex].q;
   const val = norm(input.value);
   const ans = norm(item.answerText);
   let isRight = (val === ans);
-  // 數值寬容：都為數字時比較數值
   const numVal = parseFloat(val.replace(/[^\d.\-]/g, ""));
   const numAns = parseFloat(ans.replace(/[^\d.\-]/g, ""));
   if (!isNaN(numVal) && !isNaN(numAns) && val !== ans) isRight = (numVal === numAns);
@@ -823,8 +1010,6 @@ function checkSubjectFill(input) {
   }
 }
 
-let autoTimer = null;
-let lastReviewIdx = -1;   // 錯題複習來源紀錄索引（供「再考一次」）
 function goNext() {
   clearTimeout(autoTimer);
   qIndex++;
@@ -832,9 +1017,17 @@ function goNext() {
   renderQuestion();
 }
 
+$("quiz-quit-btn")?.addEventListener("click", () => {
+  if (confirm("要結束這次測驗回到首頁嗎？")) {
+    clearTimeout(autoTimer);
+    try { speechSynthesis.cancel(); } catch (e) {}
+    show("screen-home");
+  }
+});
+
 $("speak-btn").addEventListener("click", () => {
   const q = questions[qIndex];
-  if (q.type === "zh2en") return;
+  if (!q || q.type === "zh2en") return;
   const entry = curEntry();
   if (q.type === "sentence") {
     const s = entry.s !== undefined ? entry.s : (q.entry ? q.entry.s : SENTENCES[q.idx].s);
@@ -844,14 +1037,13 @@ $("speak-btn").addEventListener("click", () => {
   }
 });
 
-// ===== 提醒（分階：先首字母，再完整答案；不影響計分） =====
-// 有發音的題目用：遮住首字母，隨機露出約 1/3 的其他字母，例如 occupation → _ c _ _ p _ _ i _ n
+// ===== 提醒（分階：先首字母/遮罩，再完整答案） =====
 function maskHint(word) {
   const chars = String(word).split("");
   const pos = chars.map((c, i) => i).filter(i => i > 0 && /[a-zA-Z]/.test(chars[i]));
   const n = Math.max(1, Math.floor(pos.length / 3));
-  const show = new Set(pos.sort(() => Math.random() - .5).slice(0, n));
-  return chars.map((c, i) => c === " " ? "　" : /[a-zA-Z]/.test(c) && !show.has(i) ? "_" : c).join(" ");
+  const showIdx = new Set(shuffle(pos).slice(0, n));
+  return chars.map((c, i) => c === " " ? "　" : /[a-zA-Z]/.test(c) && !showIdx.has(i) ? "_" : c).join(" ");
 }
 
 function getHintText(q, level) {
@@ -859,50 +1051,45 @@ function getHintText(q, level) {
   const en = q.type === "sentence" ? entry.blank : (entry.base !== undefined ? entry.base : entry[0]);
   const zh = entry.zh !== undefined ? entry.zh : entry[1];
   if (q.type === "listen") {
-    // 聽音寫字：已經聽得到發音，首字母等於白給 → 改提示字母數 + 中間幾個字母（同一題固定不變）
     if (level !== 1) return `答案是「${en}」`;
     if (!q._mask) q._mask = maskHint(en);
     return `共 ${en.replace(/[^a-zA-Z]/g, "").length} 個字母：${q._mask}`;
   }
   if (q.type === "en2zh") {
-    // 英→中：顯示中文提示或完整中文
     return level === 1 ? `中文意思開頭是「${zh[0]}」` : `答案是「${zh}」`;
   }
   if (q.type === "zh2en") {
     return level === 1 ? `英文開頭是「${en[0].toUpperCase()}」` : `答案是「${en}」`;
   }
-  // sentence
   return level === 1 ? `答案開頭是「${en[0].toUpperCase()}」` : `答案是「${en}」`;
 }
 
 $("hint-btn").addEventListener("click", () => {
   const q = questions[qIndex];
   if (qIndex >= questions.length) return;
-  hintLevel = (hintLevel + 1) % 3; // 0→1→2→0
+  hintLevel = (hintLevel + 1) % 3;
   const btn = $("hint-btn");
   const box = $("hint-box");
   if (hintLevel === 0) {
     btn.classList.remove("used");
     btn.textContent = "💡 不會";
     box.textContent = "";
-    // 填空題：清掉提醒填入的文字
     const input = $("type-input");
     if (input && !input.disabled) { input.value = ""; input.placeholder = "輸入英文單字…"; }
     return;
   }
-  hintUsed = true; // 曾使用過提示
+  hintUsed = true;
   btn.classList.add("used");
   box.textContent = getHintText(q, hintLevel);
   btn.textContent = hintLevel === 1 ? "💡 再看完整答案" : "✨ 收回提示";
 
-  // 填空題：直接把提示字填入輸入框，方便手寫/打字
   if (q.type === "zh2en" || q.type === "sentence" || q.type === "listen") {
     const entry = q.snap ? q.snap : (q.entry ? q.entry : (q.type === "sentence" ? SENTENCES[q.idx] : WORDS[q.idx]));
     const en = q.type === "sentence" ? entry.blank : (entry.base !== undefined ? entry.base : entry[0]);
     const input = $("type-input");
     if (input && !input.disabled) {
       if (hintLevel === 1 && q.type === "listen") {
-        input.placeholder = "照著提示拼拼看…";   // 聽音題不預填首字母
+        input.placeholder = "照著提示拼拼看…";
       } else if (hintLevel === 1) {
         input.value = en[0];
         input.placeholder = "繼續輸入剩下的字母…";
@@ -915,24 +1102,31 @@ $("hint-btn").addEventListener("click", () => {
 });
 
 $("next-btn").addEventListener("click", () => goNext());
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && $("screen-quiz").classList.contains("active") && $("next-btn").style.display === "block") {
+    e.preventDefault();
+    goNext();
+  }
+});
 
 // ===== 結果 =====
 function getRangeLabel() {
-  const m = {"05":"第五回","06":"第六回","07":"第七回","08":"第八回","09":"第九回","10":"第十回","11":"第十一回","12":"第十二回","13":"第十三回","14":"第十四回",
+  const m = {
+    "05":"第五回","06":"第六回","07":"第七回","08":"第八回","09":"第九回","10":"第十回",
+    "11":"第十一回","12":"第十二回","13":"第十三回","14":"第十四回","15":"第十五回","16":"第十六回","17":"第十七回",
     "JUL":"空中英語","高2":"高2英文小考","B1":"龍騰B1","B2":"龍騰B2",
-    "HS0710":"高中Level 4 Unit 05-14","HSEXAM":"高二開學考","國文":"國文","數學":"數學","自然":"自然","社會":"社會","英文":"英文",
+    "HS0710":"高中Level 4 Unit 05-17","HSEXAM":"高二開學考","國文":"國文","數學":"數學","自然":"自然","社會":"社會","英文":"英文",
     "JH":"國中會考","會考國文":"國中·國文","會考英文":"國中·英文","會考數學":"國中·數學","會考社會":"國中·社會","會考自然":"國中·自然",
-    "SEP":"9月空中英語","NOV1":"11月空英①","NOV2":"11月空英②"};
+    "SEP":"9月空中英語","NOV1":"11月空英①","NOV2":"11月空英②","DEC1":"12月空英①","DEC2":"12月空英②"
+  };
   if (selectedUnits.has("ALL")) return "全部";
   const active = getActiveUnits();
   if (active.length === ALL_UNITS.length) return "全部";
-  // 優先顯示大類標籤
   const selected = Array.from(selectedUnits);
-  if (selected.length > 0) {
-    return selected.map(u => m[u] || u).join("＋");
-  }
-  return active.sort().map(u=>m[u]||u).join("＋");
+  if (selected.length > 0) return selected.map(u => m[u] || u).join("＋");
+  return active.sort().map(u => m[u] || u).join("＋");
 }
+
 function showResult() {
   try {
     const elCorrect = $("rs-correct");
@@ -951,7 +1145,6 @@ function showResult() {
     const elRT = $("review-title") || document.querySelector("#screen-result .review-title");
     if (elRT) elRT.textContent = reviewMode ? "📖 錯題複習結果（不會另存成績）" : "📖 答錯的題目（可點喇叭複習）";
 
-    // 記錄成績（複習模式不再另存成績）— 防禦：避免 localStorage 錯誤阻斷成績顯示
     if (!reviewMode) {
       try {
         const name = ($("name-input")?.value || "").trim();
@@ -996,7 +1189,6 @@ function showResult() {
     alert("顯示成績時發生錯誤：" + e.message);
   } finally {
     show("screen-result");
-    // 確保進度條滿格
     const bar = $("bar-fill");
     if (bar) bar.style.width = "100%";
   }
@@ -1016,15 +1208,14 @@ function saveRecord(entry) {
   recs.unshift(entry);
   if (recs.length > 200) recs.length = 200;
   localStorage.setItem(REC_KEY, JSON.stringify(recs));
-  // 自動雲端備份（非同步，不阻斷）
-  syncUpload().catch(()=>{});
+  syncUpload().catch(() => {});
 }
 function deleteRecord(idx) {
   const recs = loadRecords();
   if (idx < 0 || idx >= recs.length) return;
   recs.splice(idx, 1);
   localStorage.setItem(REC_KEY, JSON.stringify(recs));
-  syncUpload().catch(()=>{});
+  syncUpload().catch(() => {});
   renderRecords();
 }
 function getWrongWordsByName(name) {
@@ -1034,16 +1225,14 @@ function getWrongWordsByName(name) {
   recs.forEach(r => {
     if (r.name !== name || !r.wrong) return;
     r.wrong.forEach(w => {
+      if (w.type === "subject" || !w.base) return;
       const key = w.base;
       if (!wrongMap[key]) wrongMap[key] = { base: w.base, zh: w.zh, type: w.type, wrongCount: 0 };
       wrongMap[key].wrongCount++;
     });
   });
-  // 讀取答對次數
   const correctKey = `correct_${name}`;
   const correctCounts = JSON.parse(localStorage.getItem(correctKey)) || {};
-  // 計算有效權重 = max(0, wrongCount - correctCount)
-  // 每答對 3 次抵銷 1 次錯誤權重
   return Object.entries(wrongMap)
     .map(([base, w]) => {
       const correct = correctCounts[base] || 0;
@@ -1066,7 +1255,6 @@ function getWrongSubjectByName(name) {
       wrongMap[key].wrongCount++;
     });
   });
-  // 讀取答對次數（科目用獨立 key），每 3 次答對抵銷 1 次錯誤權重
   const correctKey = `correct_subj_${name}`;
   const correctCounts = JSON.parse(localStorage.getItem(correctKey)) || {};
   return Object.values(wrongMap)
@@ -1078,32 +1266,36 @@ function getWrongSubjectByName(name) {
     .filter(w => w.count > 0)
     .sort((a, b) => b.count - a.count);
 }
-async function getSyncId(createIfMissing=true) {
+
+async function getSyncId(createIfMissing = true) {
   let id = localStorage.getItem(SYNC_KEY);
   if (id) return id;
   if (!createIfMissing) return null;
   try {
-    const res = await fetch(NPOINT_BASE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([]) });
+    const res = await fetch(NPOINT_BASE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify([]) });
     if (!res.ok) throw new Error("create failed");
     const data = await res.json();
     id = data.id;
     if (id) localStorage.setItem(SYNC_KEY, id);
     return id;
-  } catch(e) { console.warn("getSyncId failed", e); return null; }
+  } catch (e) { console.warn("getSyncId failed", e); return null; }
 }
 async function syncUpload() {
   let id = localStorage.getItem(SYNC_KEY);
   if (!id) {
-    // 自動建立同步碼以實現自動雲端備份
     id = await getSyncId(true);
     if (!id) return;
   }
   const recs = loadRecords();
   try {
-    await fetch(`${NPOINT_BASE}/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(recs) });
+    await fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recs) });
     const el = document.getElementById("sync-status");
     if (el) { el.textContent = "☁️ 已同步 " + new Date().toLocaleTimeString(); el.style.color = "#059669"; }
-  } catch(e) { console.warn("syncUpload failed", e); const el=document.getElementById("sync-status"); if(el){el.textContent="☁️ 同步失敗（離線）"; el.style.color="#dc2626";} }
+  } catch (e) {
+    console.warn("syncUpload failed", e);
+    const el = document.getElementById("sync-status");
+    if (el) { el.textContent = "☁️ 同步失敗（離線）"; el.style.color = "#dc2626"; }
+  }
 }
 async function syncDownload() {
   const id = localStorage.getItem(SYNC_KEY);
@@ -1120,21 +1312,23 @@ async function syncDownload() {
       const key = `${r.ts}-${r.name}-${r.score}-${r.total}`;
       if (!seen.has(key)) { cloudRecs.push(r); added++; }
     }
-    cloudRecs.sort((a,b)=>b.ts-a.ts);
-    if (cloudRecs.length>200) cloudRecs.length=200;
-    // 若有新增，更新本機與雲端
-    if (added>0) {
+    cloudRecs.sort((a, b) => b.ts - a.ts);
+    if (cloudRecs.length > 200) cloudRecs.length = 200;
+    if (added > 0) {
       localStorage.setItem(REC_KEY, JSON.stringify(cloudRecs));
-      // 回寫雲端（不等待）
-      fetch(`${NPOINT_BASE}/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cloudRecs) }).catch(()=>{});
+      fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cloudRecs) }).catch(() => {});
     } else {
-      // 僅用雲端覆蓋本機（以雲端為準，已排序）
       localStorage.setItem(REC_KEY, JSON.stringify(cloudRecs));
     }
-    const el=document.getElementById("sync-status");
-    if(el){ el.textContent="☁️ 已同步 " + new Date().toLocaleTimeString(); el.style.color="#059669"; }
+    const el = document.getElementById("sync-status");
+    if (el) { el.textContent = "☁️ 已同步 " + new Date().toLocaleTimeString(); el.style.color = "#059669"; }
     return cloudRecs;
-  } catch(e){ console.warn("syncDownload failed", e); const el=document.getElementById("sync-status"); if(el){el.textContent="☁️ 同步失敗（離線）"; el.style.color="#dc2626";} return null; }
+  } catch (e) {
+    console.warn("syncDownload failed", e);
+    const el = document.getElementById("sync-status");
+    if (el) { el.textContent = "☁️ 同步失敗（離線）"; el.style.color = "#dc2626"; }
+    return null;
+  }
 }
 function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 function fmtTime(ts) {
@@ -1143,7 +1337,6 @@ function fmtTime(ts) {
 }
 
 async function renderRecords() {
-  // 先嘗試雲端同步（若已有同步碼）
   const syncId = localStorage.getItem(SYNC_KEY);
   if (syncId) {
     const statusEl = document.getElementById("sync-status");
@@ -1153,7 +1346,6 @@ async function renderRecords() {
   const recs = loadRecords();
   const list = $("records-list");
   list.innerHTML = "";
-  // 更新同步碼顯示
   const syncCodeEl = document.getElementById("sync-code");
   if (syncCodeEl) syncCodeEl.textContent = syncId || "（尚未建立）";
   const syncInput = document.getElementById("sync-input");
@@ -1167,7 +1359,7 @@ async function renderRecords() {
     li.className = "records-item";
     li.innerHTML =
       `<span class="rn">${r.name || "（未署名）"}</span>` +
-      `<span class="rm">${r.mode || ""}${r.range?"・"+r.range:""}・${r.total} 題</span>` +
+      `<span class="rm">${r.mode || ""}${r.range ? "・" + r.range : ""}・${r.total} 題</span>` +
       `<span class="rs">${fmtScore(r.score)} 分</span>` +
       `<span class="rd">${fmtTime(r.ts)}</span>` +
       `<button class="rdel" title="刪除此筆紀錄">✕</button>`;
@@ -1186,8 +1378,8 @@ function openRecordDetail(i) {
   const recs = loadRecords();
   const r = recs[i];
   if (!r) return;
-  $("rd-title").textContent = `${r.name || "（未署名）"}・${r.mode || ""}${r.range?"・"+r.range:""}・${fmtScore(r.score)} 分`;
-  $("rd-sub").textContent = `${r.total} 題・${r.range||""}・${fmtTime(r.ts)}`;
+  $("rd-title").textContent = `${r.name || "（未署名）"}・${r.mode || ""}${r.range ? "・" + r.range : ""}・${fmtScore(r.score)} 分`;
+  $("rd-sub").textContent = `${r.total} 題・${r.range || ""}・${fmtTime(r.ts)}`;
   const w = r.wrong || [];
   const list = $("rd-list");
   list.innerHTML = "";
@@ -1198,7 +1390,7 @@ function openRecordDetail(i) {
       const li = document.createElement("li");
       li.className = "review-item";
       if (x.type === "subject") {
-        const ans = x.q.answerText || (Array.isArray(x.q.answer) ? x.q.answer.map(i => String.fromCharCode(65 + i)).join("、") : String.fromCharCode(65 + x.q.answer));
+        const ans = x.q.answerText || (Array.isArray(x.q.answer) ? x.q.answer.map(idx => String.fromCharCode(65 + idx)).join("、") : String.fromCharCode(65 + x.q.answer));
         li.innerHTML = `<span class="rt">${x.unit}</span><span class="w">${x.q.q}</span>` +
           `<div class="sol" style="display:none; color:#475569; font-size:.85rem; margin-top:4px;">正解：${ans}<br>${x.q.solution || ""}</div>`;
         const btn = document.createElement("button");
@@ -1264,13 +1456,11 @@ $("clear-records-btn").addEventListener("click", () => {
     renderRecords();
   }
 });
-// 建立同步碼
 $("create-sync-btn")?.addEventListener("click", async () => {
   const btn = $("create-sync-btn");
   const old = btn.textContent;
   btn.textContent = "建立中…"; btn.disabled = true;
   try {
-    // 強制建立新 ID（覆蓋舊的）
     localStorage.removeItem(SYNC_KEY);
     const id = await getSyncId(true);
     if (id) {
@@ -1278,29 +1468,28 @@ $("create-sync-btn")?.addEventListener("click", async () => {
       alert("已建立同步碼：\n" + id + "\n\n請複製並貼到其他 iPad 的「貼上同步碼」後按加入。");
       renderRecords();
     } else throw new Error("建立失敗");
-  } catch(e) { alert("建立失敗：" + e.message); }
+  } catch (e) { alert("建立失敗：" + e.message); }
   finally { btn.textContent = old; btn.disabled = false; }
 });
 $("copy-sync-btn")?.addEventListener("click", async () => {
   const id = localStorage.getItem(SYNC_KEY);
   if (!id) { alert("尚未建立同步碼，請先按「建立同步碼」"); return; }
-  try { await navigator.clipboard.writeText(id); alert("已複製同步碼"); } catch(e) { prompt("請手動複製同步碼：", id); }
+  try { await navigator.clipboard.writeText(id); alert("已複製同步碼"); } catch (e) { prompt("請手動複製同步碼：", id); }
 });
 $("join-sync-btn")?.addEventListener("click", async () => {
   const input = $("sync-input");
   const id = (input?.value || "").trim();
   if (!id) { alert("請貼上同步碼"); return; }
-  // 驗證是否有效
   try {
     const res = await fetch(`${NPOINT_BASE}/${id}`);
     if (!res.ok) throw new Error("同步碼無效或不存在");
-    await res.json(); // 驗證為合法 JSON
+    await res.json();
     localStorage.setItem(SYNC_KEY, id);
     input.value = "";
     alert("已加入同步碼，正在合併成績…");
     await syncDownload();
     renderRecords();
-  } catch(e) { alert("加入失敗：" + e.message); }
+  } catch (e) { alert("加入失敗：" + e.message); }
 });
 $("manual-sync-btn")?.addEventListener("click", async () => {
   const btn = $("manual-sync-btn");
@@ -1314,12 +1503,12 @@ $("manual-sync-btn")?.addEventListener("click", async () => {
 });
 $("export-btn")?.addEventListener("click", () => {
   const recs = loadRecords();
-  if (recs.length===0) { alert("沒有可匯出的紀錄"); return; }
-  const blob = new Blob([JSON.stringify(recs, null, 2)], {type:"application/json"});
+  if (recs.length === 0) { alert("沒有可匯出的紀錄"); return; }
+  const blob = new Blob([JSON.stringify(recs, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "vocab_records_" + new Date().toISOString().slice(0,10) + ".json";
+  a.download = "vocab_records_" + new Date().toISOString().slice(0, 10) + ".json";
   a.click();
   URL.revokeObjectURL(url);
 });
@@ -1332,24 +1521,22 @@ $("import-file")?.addEventListener("change", async (e) => {
     const data = JSON.parse(text);
     if (!Array.isArray(data)) throw new Error("格式錯誤");
     const local = loadRecords();
-    const seen = new Set(local.map(r=>`${r.ts}-${r.name}-${r.score}-${r.total}`));
-    let added=0;
+    const seen = new Set(local.map(r => `${r.ts}-${r.name}-${r.score}-${r.total}`));
+    let added = 0;
     for (const r of data) {
-      const key=`${r.ts}-${r.name}-${r.score}-${r.total}`;
-      if(!seen.has(key)){ local.push(r); added++; }
+      const key = `${r.ts}-${r.name}-${r.score}-${r.total}`;
+      if (!seen.has(key)) { local.push(r); added++; }
     }
-    local.sort((a,b)=>b.ts-a.ts);
-    if(local.length>200) local.length=200;
+    local.sort((a, b) => b.ts - a.ts);
+    if (local.length > 200) local.length = 200;
     localStorage.setItem(REC_KEY, JSON.stringify(local));
     alert(`已匯入 ${added} 筆新紀錄（共 ${local.length} 筆）`);
-    // 若已有同步碼，自動上傳
     if (localStorage.getItem(SYNC_KEY)) await syncUpload();
     renderRecords();
-  } catch(err){ alert("匯入失敗："+err.message); }
-  finally { e.target.value=""; }
+  } catch (err) { alert("匯入失敗：" + err.message); }
+  finally { e.target.value = ""; }
 });
 
-// ===== QR 分享 =====
 $("qr-btn").addEventListener("click", () => {
   $("qr-url").textContent = location.href;
   show("screen-qr");
@@ -1358,10 +1545,7 @@ $("qr-home-btn").addEventListener("click", () => show("screen-home"));
 
 $("retry-btn").addEventListener("click", () => {
   primeSpeech();
-  if (reviewMode && lastReviewIdx >= 0) {
-    startReviewFromRecord(lastReviewIdx);
-  } else {
-    startQuiz();
-  }
+  if (reviewMode && lastReviewIdx >= 0) startReviewFromRecord(lastReviewIdx);
+  else startQuiz();
 });
 $("home-btn").addEventListener("click", () => show("screen-home"));

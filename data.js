@@ -7162,6 +7162,3596 @@ const SENTENCES_BY_UNIT = {
   ]
 };
 
+// === AUTO-ADDED UNITS START (DEC1, DEC2, 15, 16, 17) ===
+WORDS_BY_UNIT["15"] = [
+  [
+    "insert",
+    "插入；插入物"
+  ],
+  [
+    "battery",
+    "電池"
+  ],
+  [
+    "curiosity",
+    "好奇"
+  ],
+  [
+    "protein",
+    "蛋白質"
+  ],
+  [
+    "chorus",
+    "合唱團；（歌曲的）副歌"
+  ],
+  [
+    "endless",
+    "無窮盡的，不斷的"
+  ],
+  [
+    "countless",
+    "數不盡的"
+  ],
+  [
+    "restless",
+    "坐不住的；坐立不安的；得不到休息的"
+  ],
+  [
+    "hopeless",
+    "不抱希望的，絕望的"
+  ],
+  [
+    "confess",
+    "坦承"
+  ],
+  [
+    "innocence",
+    "無罪，清白；純真"
+  ],
+  [
+    "paragraph",
+    "（文章）段落"
+  ],
+  [
+    "species",
+    "物種（單複數同形）"
+  ],
+  [
+    "wit",
+    "聰明機智"
+  ],
+  [
+    "carve",
+    "雕刻"
+  ],
+  [
+    "costume",
+    "服裝（尤指戲服或民族服裝）"
+  ],
+  [
+    "revise",
+    "修正"
+  ],
+  [
+    "revision",
+    "修訂，修正"
+  ],
+  [
+    "handwriting",
+    "書寫；字跡"
+  ],
+  [
+    "grave",
+    "墳墓；嚴肅的；嚴重的，重大的"
+  ],
+  [
+    "tomb",
+    "墳墓"
+  ],
+  [
+    "ruin",
+    "廢墟；毀壞；毀掉，毀壞"
+  ],
+  [
+    "counter",
+    "櫃檯；反對，反擊；相反的；相反地"
+  ],
+  [
+    "repetition",
+    "重複，反覆"
+  ],
+  [
+    "repetitive",
+    "（工作、動作等以乏味方式）重複的"
+  ],
+  [
+    "repeated",
+    "重複的，屢次的"
+  ],
+  [
+    "triumph",
+    "勝利，成功；獲得成功"
+  ],
+  [
+    "mutual",
+    "相互的"
+  ],
+  [
+    "invention",
+    "發明；發明物"
+  ],
+  [
+    "adapt",
+    "（使）適應；改編"
+  ],
+  [
+    "adopt",
+    "採用，採納；收養"
+  ],
+  [
+    "correspond",
+    "符合；通信"
+  ],
+  [
+    "scarcely",
+    "幾乎不"
+  ],
+  [
+    "divorce",
+    "離婚"
+  ],
+  [
+    "divorced",
+    "離婚的；脫離的"
+  ],
+  [
+    "reward",
+    "報答，報償；獎賞"
+  ],
+  [
+    "empire",
+    "帝國"
+  ],
+  [
+    "dynasty",
+    "朝代，王朝"
+  ],
+  [
+    "gaze",
+    "凝視，注視"
+  ],
+  [
+    "aggressive",
+    "有侵略性的；積極進取的"
+  ],
+  [
+    "hydrogen",
+    "氫"
+  ],
+  [
+    "oxygen",
+    "氧氣"
+  ],
+  [
+    "hatred",
+    "厭惡，憎恨"
+  ],
+  [
+    "carrier",
+    "運送者/工具；運輸公司；（疾病）帶原者"
+  ],
+  [
+    "convenience",
+    "方便；便利設施"
+  ],
+  [
+    "concerning",
+    "關於"
+  ]
+];
+KK_BY_UNIT["15"] = {
+  "insert": "[ɪnˈsɝt]",
+  "battery": "[ˈbætərɪ]",
+  "curiosity": "[ˌkjʊrɪˈɑsətɪ]",
+  "protein": "[ˈprotɪn]",
+  "chorus": "[ˈkorəs]",
+  "endless": "[ˈɛndlɪs]",
+  "countless": "[ˈkaʊntlɪs]",
+  "restless": "[ˈrɛstlɪs]",
+  "hopeless": "[ˈhoplɪs]",
+  "confess": "[kənˈfɛs]",
+  "innocence": "[ˈɪnəsns]",
+  "paragraph": "[ˈpærəˌɡræf]",
+  "species": "[ˈspiʃɪz]",
+  "wit": "[wɪt]",
+  "carve": "[kɑrv]",
+  "costume": "[ˈkɑst(j)um]",
+  "revise": "[rɪˈvaɪz]",
+  "revision": "[rɪˈvɪʒən]",
+  "handwriting": "[ˈhændˌraɪtɪŋ]",
+  "grave": "[ɡrev]",
+  "tomb": "[tum]",
+  "ruin": "[ˈruɪn]",
+  "counter": "[ˈkaʊntɚ]",
+  "repetition": "[ˌrɛpəˈtɪʃən]",
+  "repetitive": "[rɪˈpɛtətɪv]",
+  "repeated": "[rɪˈpitɪd]",
+  "triumph": "[ˈtraɪəmf]",
+  "mutual": "[ˈmjutʃʊəl]",
+  "invention": "[ɪnˈvɛnʃən]",
+  "adapt": "[əˈdæpt]",
+  "adopt": "[əˈdɑpt]",
+  "correspond": "[ˌkɔrəˈspɑnd]",
+  "scarcely": "[ˈskɛrslɪ]",
+  "divorce": "[dɪˈvors]",
+  "divorced": "[dɪˈvorst]",
+  "reward": "[rɪˈwɔrd]",
+  "empire": "[ˈɛmpaɪr]",
+  "dynasty": "[ˈdaɪnəstɪ]",
+  "gaze": "[ɡez]",
+  "aggressive": "[əˈɡrɛsɪv]",
+  "hydrogen": "[ˈhaɪdrədʒən]",
+  "oxygen": "[ˈɑksədʒən]",
+  "hatred": "[ˈhetrɪd]",
+  "carrier": "[ˈkærɪɚ]",
+  "convenience": "[kənˈvinjəns]",
+  "concerning": "[kənˈsɝnɪŋ]"
+};
+SENTENCES_BY_UNIT["15"] = [
+  {
+    "s": "{blank} coins into the machine and press the button.",
+    "blank": "Insert",
+    "base": "insert",
+    "zh": "將錢幣投入機器，再按下按鈕。"
+  },
+  {
+    "s": "The {blank} is dead. It needs to be recharged.",
+    "blank": "battery",
+    "base": "battery",
+    "zh": "這顆電池沒電了，它需要充電。"
+  },
+  {
+    "s": "The new girl in class attracted Jack's {blank}.",
+    "blank": "curiosity",
+    "base": "curiosity",
+    "zh": "班上新來的女孩引起傑克的好奇心。"
+  },
+  {
+    "s": "Meat, milk and cheese are rich in {blank}.",
+    "blank": "protein",
+    "base": "protein",
+    "zh": "肉類、牛奶及起司含有豐富的蛋白質。"
+  },
+  {
+    "s": "The university {blank} is giving a performance in the city hall.",
+    "blank": "chorus",
+    "base": "chorus",
+    "zh": "大學合唱團要在市政廳舉行表演。"
+  },
+  {
+    "s": "The line at the taxi stand looked {blank}.",
+    "blank": "endless",
+    "base": "endless",
+    "zh": "計程車招呼站的排隊隊伍看起來沒有盡頭。"
+  },
+  {
+    "s": "That movie has been on TV {blank} times.",
+    "blank": "countless",
+    "base": "countless",
+    "zh": "那部電影在電視上播映無數次了。"
+  },
+  {
+    "s": "Jamie is very {blank}. He can't stay in one place for very long.",
+    "blank": "restless",
+    "base": "restless",
+    "zh": "傑米靜不下來，他無法在一個地方待很久。"
+  },
+  {
+    "s": "I felt {blank} after my girlfriend dumped me.",
+    "blank": "hopeless",
+    "base": "hopeless",
+    "zh": "我被女友甩了後感到很絕望。"
+  },
+  {
+    "s": "Julia {blank} that she broke the vase on purpose.",
+    "blank": "confessed",
+    "base": "confess",
+    "zh": "茱莉亞坦承她故意把花瓶打破。"
+  },
+  {
+    "s": "Catherine pleaded her {blank}; however, nobody believed her.",
+    "blank": "innocence",
+    "base": "innocence",
+    "zh": "凱薩琳為自己的清白辯解，但是沒有人相信她。"
+  },
+  {
+    "s": "The information you're looking for can be found in the third {blank} of the article.",
+    "blank": "paragraph",
+    "base": "paragraph",
+    "zh": "你要的資訊可以在這篇文章的第 3 段找到。"
+  },
+  {
+    "s": "We found a strange {blank} of bird on the island.",
+    "blank": "species",
+    "base": "species",
+    "zh": "我們在這座島上發現了一種怪鳥。"
+  },
+  {
+    "s": "George is known for his {blank} and humor.",
+    "blank": "wit",
+    "base": "wit",
+    "zh": "喬治因他的機智與幽默聞名。"
+  },
+  {
+    "s": "We {blank} the pumpkin for Halloween.",
+    "blank": "carved",
+    "base": "carve",
+    "zh": "我們雕刻南瓜慶祝萬聖夜。"
+  },
+  {
+    "s": "The kimono is the traditional {blank} of Japanese ladies.",
+    "blank": "costume",
+    "base": "costume",
+    "zh": "和服是日本女性的傳統服裝。"
+  },
+  {
+    "s": "This article has been {blank} several times, but there are still many errors.",
+    "blank": "revised",
+    "base": "revise",
+    "zh": "這篇文章已修訂過好幾次，但仍有許多錯誤。"
+  },
+  {
+    "s": "They're making some {blank} to the dictionary for the new edition.",
+    "blank": "revisions",
+    "base": "revision",
+    "zh": "他們正在為新版字典進行修訂。"
+  },
+  {
+    "s": "I can't read your {blank}. Can you write more clearly?",
+    "blank": "handwriting",
+    "base": "handwriting",
+    "zh": "我看不懂你寫的字跡。你可以寫清楚一點嗎？"
+  },
+  {
+    "s": "We went to our late teacher's {blank} to pay tribute to him.",
+    "blank": "grave",
+    "base": "grave",
+    "zh": "我們到已逝的老師墓前向他致敬。"
+  },
+  {
+    "s": "The man accidentally discovered an old {blank} in Egypt.",
+    "blank": "tomb",
+    "base": "tomb",
+    "zh": "這名男子在埃及意外發現一座古老的墳墓。"
+  },
+  {
+    "s": "The owner had no money and let the house fall into {blank}.",
+    "blank": "ruin",
+    "base": "ruin",
+    "zh": "屋主沒有錢，讓房子陷入毀壞的狀態。"
+  },
+  {
+    "s": "Please pay at the {blank}.",
+    "blank": "counter",
+    "base": "counter",
+    "zh": "請到櫃檯結帳。"
+  },
+  {
+    "s": "There is a lot of {blank} in this class, and it's a little boring.",
+    "blank": "repetition",
+    "base": "repetition",
+    "zh": "這堂課有很多地方一再重複，因此有點無聊。"
+  },
+  {
+    "s": "John's job consists of dull, {blank} work.",
+    "blank": "repetitive",
+    "base": "repetitive",
+    "zh": "約翰的職務盡是些乏味又重複的工作。"
+  },
+  {
+    "s": "After {blank} attempts, Dan finally won a gold medal.",
+    "blank": "repeated",
+    "base": "repeated",
+    "zh": "經過好幾次的努力，丹終於贏得一面金牌。"
+  },
+  {
+    "s": "The battle ended in {blank} for the Greeks.",
+    "blank": "triumph",
+    "base": "triumph",
+    "zh": "這場戰役最後由希臘人贏得勝利。"
+  },
+  {
+    "s": "Linda and Mark's friendship is based on {blank} trust.",
+    "blank": "mutual",
+    "base": "mutual",
+    "zh": "琳達和馬克的友誼建立在互信上。"
+  },
+  {
+    "s": "The airplane is an amazing {blank}. It allows people to travel the world in days.",
+    "blank": "invention",
+    "base": "invention",
+    "zh": "飛機是一項驚人的發明。它讓人們可以在數天內環遊世界。"
+  },
+  {
+    "s": "It took the new employee about a month to {blank} to the new environment.",
+    "blank": "adapt",
+    "base": "adapt",
+    "zh": "這名新進員工花了一個月左右的時間去適應新環境。"
+  },
+  {
+    "s": "The general manager {blank} my proposal without hesitation.",
+    "blank": "adopted",
+    "base": "adopt",
+    "zh": "總經理毫不猶豫地採用了我的提案。"
+  },
+  {
+    "s": "Todd's actions don't {blank} with his words.",
+    "blank": "correspond",
+    "base": "correspond",
+    "zh": "陶德這個人言行不一致。"
+  },
+  {
+    "s": "I can {blank} believe that the firm went bankrupt.",
+    "blank": "scarcely",
+    "base": "scarcely",
+    "zh": "我幾乎不敢相信這家公司破產了。"
+  },
+  {
+    "s": "Brad and Jennifer's marriage ended in {blank}.",
+    "blank": "divorce",
+    "base": "divorce",
+    "zh": "布萊德和珍妮佛的婚姻最後以離婚收場。"
+  },
+  {
+    "s": "Nancy is a {blank} mother with two kids.",
+    "blank": "divorced",
+    "base": "divorced",
+    "zh": "南希是一名離了婚、帶著兩個孩子的母親。"
+  },
+  {
+    "s": "I gave Vincent a watch as a {blank} for his help.",
+    "blank": "reward",
+    "base": "reward",
+    "zh": "我送文森一只手錶以回報他的幫忙。"
+  },
+  {
+    "s": "The British {blank} consisted of several separate territories.",
+    "blank": "Empire",
+    "base": "empire",
+    "zh": "大英帝國由個別的幾塊領土組成。"
+  },
+  {
+    "s": "Those revolutionaries overthrew the Ching {blank} and built a republic in 1911.",
+    "blank": "dynasty",
+    "base": "dynasty",
+    "zh": "那些革命分子在 1911 年推翻清朝，建立共和國。"
+  },
+  {
+    "s": "I met Judy's {blank} across the crowded dance floor.",
+    "blank": "gaze",
+    "base": "gaze",
+    "zh": "我和茱蒂在擁擠的舞池中目光相會。"
+  },
+  {
+    "s": "Kim started to get {blank} and shouted at the policeman.",
+    "blank": "aggressive",
+    "base": "aggressive",
+    "zh": "金開始凶起來並對警察大吼。"
+  },
+  {
+    "s": "Water consists of {blank} and oxygen.",
+    "blank": "hydrogen",
+    "base": "hydrogen",
+    "zh": "水由氫和氧組成。"
+  },
+  {
+    "s": "Without {blank}, we would die.",
+    "blank": "oxygen",
+    "base": "oxygen",
+    "zh": "沒有氧氣我們就會死掉。"
+  },
+  {
+    "s": "Philip made no secret of his {blank} of politicians.",
+    "blank": "hatred",
+    "base": "hatred",
+    "zh": "菲利普毫不掩飾他對政客的厭惡。"
+  },
+  {
+    "s": "Our company is an international {blank}.",
+    "blank": "carrier",
+    "base": "carrier",
+    "zh": "我們公司是一家國際運輸公司。"
+  },
+  {
+    "s": "Please call me back at your {blank}.",
+    "blank": "convenience",
+    "base": "convenience",
+    "zh": "等你方便時請回我電話。"
+  },
+  {
+    "s": "Mr. Hu mentioned things {blank} his boyhood.",
+    "blank": "concerning",
+    "base": "concerning",
+    "zh": "胡先生提到有關他童年的往事。"
+  }
+];
+WORDS_BY_UNIT["16"] = [
+  [
+    "cabinet",
+    "櫥櫃；內閣"
+  ],
+  [
+    "functional",
+    "功用的；實用的"
+  ],
+  [
+    "classify",
+    "分類；歸類"
+  ],
+  [
+    "classification",
+    "分類；類別"
+  ],
+  [
+    "crush",
+    "迷戀；擠壓"
+  ],
+  [
+    "clash",
+    "衝突；（使）碰撞作響；碰撞聲"
+  ],
+  [
+    "promising",
+    "有為的，有前途的"
+  ],
+  [
+    "collapse",
+    "崩塌"
+  ],
+  [
+    "strive",
+    "力爭，奮鬥"
+  ],
+  [
+    "artificial",
+    "人造的；虛偽的，不真誠的"
+  ],
+  [
+    "genius",
+    "天賦，天分；天才"
+  ],
+  [
+    "violate",
+    "違反；侵犯"
+  ],
+  [
+    "violation",
+    "違反"
+  ],
+  [
+    "conductor",
+    "（樂團）指揮；（火車）列車長；導體"
+  ],
+  [
+    "guarantee",
+    "保證；擔保"
+  ],
+  [
+    "peer",
+    "同輩，同儕；凝視"
+  ],
+  [
+    "fatal",
+    "致命的；無可挽回的"
+  ],
+  [
+    "acquaintance",
+    "相識的人；認識，結識"
+  ],
+  [
+    "penalty",
+    "懲罰"
+  ],
+  [
+    "invade",
+    "侵入，侵略"
+  ],
+  [
+    "invasion",
+    "入侵"
+  ],
+  [
+    "intimate",
+    "親密的；私人的；知己，密友"
+  ],
+  [
+    "flexible",
+    "有彈性的，可變通的；可彎曲的"
+  ],
+  [
+    "elastic",
+    "有彈性的；橡皮筋；鬆緊帶"
+  ],
+  [
+    "boast",
+    "自誇；以擁有…而自豪；引以為榮的事物"
+  ],
+  [
+    "brag",
+    "自誇，吹噓"
+  ],
+  [
+    "earnest",
+    "認真的，誠摯的"
+  ],
+  [
+    "magnetic",
+    "磁的；磁性的；有吸引力的"
+  ],
+  [
+    "halt",
+    "暫停，停止"
+  ],
+  [
+    "chemistry",
+    "化學；（感情）來電"
+  ],
+  [
+    "decoration",
+    "裝飾；裝飾物"
+  ],
+  [
+    "refusal",
+    "拒絕"
+  ],
+  [
+    "enlarge",
+    "放大（照片）；擴大"
+  ],
+  [
+    "enlargement",
+    "放大（照片）；擴大"
+  ],
+  [
+    "curse",
+    "詛咒，咒罵；咒語"
+  ],
+  [
+    "blessing",
+    "祝福；福氣"
+  ],
+  [
+    "imaginary",
+    "想像的，虛構的"
+  ],
+  [
+    "imaginative",
+    "富有想像力的"
+  ],
+  [
+    "imaginable",
+    "可想像的，可想見的"
+  ],
+  [
+    "coward",
+    "膽小鬼，懦夫"
+  ],
+  [
+    "riddle",
+    "謎"
+  ],
+  [
+    "suspicious",
+    "可疑的；多疑的，猜疑的"
+  ],
+  [
+    "quotation",
+    "引文"
+  ],
+  [
+    "feedback",
+    "反饋，回應"
+  ],
+  [
+    "disability",
+    "障礙，缺陷"
+  ],
+  [
+    "engineering",
+    "工程（學）"
+  ]
+];
+KK_BY_UNIT["16"] = {
+  "cabinet": "[ˈkæbənɪt]",
+  "functional": "[ˈfʌŋkʃənl]",
+  "classify": "[ˈklæsəˌfaɪ]",
+  "classification": "[ˌklæsəfəˈkeʃən]",
+  "crush": "[krʌʃ]",
+  "clash": "[klæʃ]",
+  "promising": "[ˈprɑmɪsɪŋ]",
+  "collapse": "[kəˈlæps]",
+  "strive": "[straɪv]",
+  "artificial": "[ˌɑrtəˈfɪʃəl]",
+  "genius": "[ˈdʒinjəs]",
+  "violate": "[ˈvaɪəˌlet]",
+  "violation": "[ˌvaɪəˈleʃən]",
+  "conductor": "[kənˈdʌktɚ]",
+  "guarantee": "[ˌɡærənˈti]",
+  "peer": "[pɪr]",
+  "fatal": "[ˈfetl]",
+  "acquaintance": "[əˈkwentəns]",
+  "penalty": "[ˈpɛnltɪ]",
+  "invade": "[ɪnˈved]",
+  "invasion": "[ɪnˈveʒən]",
+  "intimate": "[ˈɪntəmət]",
+  "flexible": "[ˈflɛksəbl]",
+  "elastic": "[ɪˈlæstɪk]",
+  "boast": "[bost]",
+  "brag": "[bræɡ]",
+  "earnest": "[ˈɝnɪst]",
+  "magnetic": "[mæɡˈnɛtɪk]",
+  "halt": "[hɔlt]",
+  "chemistry": "[ˈkɛmɪstrɪ]",
+  "decoration": "[ˌdɛkəˈreʃən]",
+  "refusal": "[rɪˈfjuzl]",
+  "enlarge": "[ɪnˈlɑrdʒ]",
+  "enlargement": "[ɪnˈlɑrdʒmənt]",
+  "curse": "[kɝs]",
+  "blessing": "[ˈblɛsɪŋ]",
+  "imaginary": "[ɪˈmædʒəˌnɛrɪ]",
+  "imaginative": "[ɪˈmædʒəˌnetɪv]",
+  "imaginable": "[ɪˈmædʒɪnəbl]",
+  "coward": "[ˈkaʊɚd]",
+  "riddle": "[ˈrɪdl]",
+  "suspicious": "[səˈspɪʃəs]",
+  "quotation": "[kwoˈteʃən]",
+  "feedback": "[ˈfidˌbæk]",
+  "disability": "[ˌdɪsəˈbɪlətɪ]",
+  "engineering": "[ˌɛndʒəˈnɪrɪŋ]"
+};
+SENTENCES_BY_UNIT["16"] = [
+  {
+    "s": "Is there enough room for the new filing {blank}?",
+    "blank": "cabinet",
+    "base": "cabinet",
+    "zh": "還有空間放新檔案櫃嗎？"
+  },
+  {
+    "s": "The design of the chair is beautiful, but it is not very {blank}.",
+    "blank": "functional",
+    "base": "functional",
+    "zh": "這張椅子的設計很漂亮，但是卻不很實用。"
+  },
+  {
+    "s": "Non-fiction books in the library are {blank} according to subject matter.",
+    "blank": "classified",
+    "base": "classify",
+    "zh": "圖書館內非小說類的書籍是依主題內容來分類。"
+  },
+  {
+    "s": "The {blank} of the wild flowers took several days.",
+    "blank": "classification",
+    "base": "classification",
+    "zh": "這些野花的分類費時好幾天。"
+  },
+  {
+    "s": "The car {blank} the bike in the accident.",
+    "blank": "crushed",
+    "base": "crush",
+    "zh": "這起車禍中，車子把腳踏車壓扁了。"
+  },
+  {
+    "s": "A {blank} between the union and the administration led to the fight.",
+    "blank": "clash",
+    "base": "clash",
+    "zh": "工會與行政部門的衝突釀成打鬥場面。"
+  },
+  {
+    "s": "Jennifer is a {blank} young girl. I'm sure she will be a success someday.",
+    "blank": "promising",
+    "base": "promising",
+    "zh": "珍妮佛是個年輕有為的女孩。我確信她將來會成功。"
+  },
+  {
+    "s": "Over 50 houses {blank} in the earthquake.",
+    "blank": "collapsed",
+    "base": "collapse",
+    "zh": "超過 50 棟房子在地震中倒塌。"
+  },
+  {
+    "s": "The coach encouraged his team to {blank} to win the championship.",
+    "blank": "strive",
+    "base": "strive",
+    "zh": "教練鼓勵他的球隊要努力爭取冠軍。"
+  },
+  {
+    "s": "Some {blank} flowers are made of paper.",
+    "blank": "artificial",
+    "base": "artificial",
+    "zh": "有些人造花是用紙做的。"
+  },
+  {
+    "s": "Picasso is admired for his artistic {blank}.",
+    "blank": "genius",
+    "base": "genius",
+    "zh": "畢卡索因藝術天賦而受到敬佩。"
+  },
+  {
+    "s": "Those who {blank} traffic laws will get a ticket.",
+    "blank": "violate",
+    "base": "violate",
+    "zh": "違反交通規則的人將會接到罰單。"
+  },
+  {
+    "s": "Tim was fined for a traffic {blank}.",
+    "blank": "violation",
+    "base": "violation",
+    "zh": "提姆因為交通違規而被罰款。"
+  },
+  {
+    "s": "George is the {blank} of that symphony orchestra.",
+    "blank": "conductor",
+    "base": "conductor",
+    "zh": "喬治是那個交響樂團的指揮。"
+  },
+  {
+    "s": "The {blank} from the manufacturer is valid for one year.",
+    "blank": "guarantee",
+    "base": "guarantee",
+    "zh": "廠商的保證一年有效。"
+  },
+  {
+    "s": "When it comes to singing, Jane is a lot better than her {blank}.",
+    "blank": "peers",
+    "base": "peer",
+    "zh": "說到唱歌，珍比同年齡的人強多了。"
+  },
+  {
+    "s": "The boss made a {blank} mistake when he kicked out that competent manager.",
+    "blank": "fatal",
+    "base": "fatal",
+    "zh": "老闆開除那名能幹的經理時犯了一個不可挽回的錯誤。"
+  },
+  {
+    "s": "Dr. Brown is an {blank} of mine.",
+    "blank": "acquaintance",
+    "base": "acquaintance",
+    "zh": "布朗博士是我的一位認識的人。"
+  },
+  {
+    "s": "What is the {blank} for paying your bills late?",
+    "blank": "penalty",
+    "base": "penalty",
+    "zh": "帳單遲付會有什麼樣的處分？"
+  },
+  {
+    "s": "The enemy {blank} the town while everyone was sound asleep.",
+    "blank": "invaded",
+    "base": "invade",
+    "zh": "敵軍趁大家熟睡時入侵這個城鎮。"
+  },
+  {
+    "s": "This film is about the {blank} of strange creatures.",
+    "blank": "invasion",
+    "base": "invasion",
+    "zh": "這部電影演的是有怪物入侵。"
+  },
+  {
+    "s": "{blank} communication is necessary for true friendship.",
+    "blank": "Intimate",
+    "base": "intimate",
+    "zh": "真正的友誼需要親密的相互溝通。"
+  },
+  {
+    "s": "My schedule is {blank}. In other words, we can meet any time you like.",
+    "blank": "flexible",
+    "base": "flexible",
+    "zh": "我的時程很彈性。換句話說，我們可以在任何時間見面。"
+  },
+  {
+    "s": "I wrapped an {blank} around the box to keep the contents safe.",
+    "blank": "elastic",
+    "base": "elastic",
+    "zh": "我在這個盒子上裹橡皮筋以確保盒內東西的安全。"
+  },
+  {
+    "s": "The small town {blank} the best hotel in the world.",
+    "blank": "boasts",
+    "base": "boast",
+    "zh": "這小鎮以擁有世上最棒的飯店自豪。"
+  },
+  {
+    "s": "Jennie {blank} that her husband was the richest man in town.",
+    "blank": "bragged",
+    "base": "brag",
+    "zh": "珍妮吹噓她老公是鎮上最有錢的男子。"
+  },
+  {
+    "s": "Because he is an {blank} student, David is well liked by his teachers.",
+    "blank": "earnest",
+    "base": "earnest",
+    "zh": "大衛是認真的學生，所以很受老師的喜愛。"
+  },
+  {
+    "s": "The actor has a truly {blank} personality.",
+    "blank": "magnetic",
+    "base": "magnetic",
+    "zh": "這個男演員的個性實在很有吸引力。"
+  },
+  {
+    "s": "The children {blank} when they saw a big dog.",
+    "blank": "halted",
+    "base": "halt",
+    "zh": "孩子們看到一隻大狗時便停止行進。"
+  },
+  {
+    "s": "{blank} is my favorite subject at school.",
+    "blank": "Chemistry",
+    "base": "chemistry",
+    "zh": "化學是我在學校裡最喜歡的科目。"
+  },
+  {
+    "s": "My friend David specializes in interior {blank}.",
+    "blank": "decoration",
+    "base": "decoration",
+    "zh": "我的朋友大衛專門從事室內裝潢。"
+  },
+  {
+    "s": "I asked Paul to go to the store, and I was surprised by his {blank}.",
+    "blank": "refusal",
+    "base": "refusal",
+    "zh": "我請保羅跑一趟商店，很驚訝他竟然拒絕了。"
+  },
+  {
+    "s": "I went to a photo shop to have my picture {blank}.",
+    "blank": "enlarged",
+    "base": "enlarge",
+    "zh": "我到照相館把我的照片放大。"
+  },
+  {
+    "s": "The mayor proposed an {blank} of the city's main park.",
+    "blank": "enlargement",
+    "base": "enlargement",
+    "zh": "該市長提議擴大市內的主公園。"
+  },
+  {
+    "s": "The witch put a {blank} on the beautiful princess.",
+    "blank": "curse",
+    "base": "curse",
+    "zh": "巫婆對美麗的公主施咒。"
+  },
+  {
+    "s": "It is a {blank} to be taught by Mr. Wang.",
+    "blank": "blessing",
+    "base": "blessing",
+    "zh": "能被王老師教到是一種福氣。"
+  },
+  {
+    "s": "All the events described in the story are {blank}.",
+    "blank": "imaginary",
+    "base": "imaginary",
+    "zh": "這故事所描述的所有事件都是虛構的。"
+  },
+  {
+    "s": "Jennifer is good at thinking up new ideas. In other words, she is quite {blank}.",
+    "blank": "imaginative",
+    "base": "imaginative",
+    "zh": "珍妮佛善於想出新點子。換句話說，她很有想像力。"
+  },
+  {
+    "s": "The brochure lists the most romantic resorts {blank} in Europe.",
+    "blank": "imaginable",
+    "base": "imaginable",
+    "zh": "這本冊子列出全歐洲所想像得到最浪漫的渡假勝地。"
+  },
+  {
+    "s": "Don't be such a {blank}. Just tell her how you feel.",
+    "blank": "coward",
+    "base": "coward",
+    "zh": "不要當個膽小鬼。把你對她的感覺告訴她啊。"
+  },
+  {
+    "s": "Blair solved the {blank} before Sam did.",
+    "blank": "riddle",
+    "base": "riddle",
+    "zh": "布萊兒比山姆先猜出謎底。"
+  },
+  {
+    "s": "We saw a {blank} man standing near the school.",
+    "blank": "suspicious",
+    "base": "suspicious",
+    "zh": "我們在學校附近看到一名可疑男子。"
+  },
+  {
+    "s": "Make sure this {blank} is accurate.",
+    "blank": "quotation",
+    "base": "quotation",
+    "zh": "請確定這段引文正確無誤。"
+  },
+  {
+    "s": "Our company welcomes any {blank} from our customers.",
+    "blank": "feedback",
+    "base": "feedback",
+    "zh": "本公司歡迎顧客提供任何意見反映。"
+  },
+  {
+    "s": "I was surprised to know that the accomplished scholar suffered from severe learning {blank} as a child.",
+    "blank": "disability",
+    "base": "disability",
+    "zh": "得知那位傑出學者小時候曾有嚴重的學習障礙時，我很吃驚。"
+  },
+  {
+    "s": "Ezra studied mechanical {blank} at that university.",
+    "blank": "engineering",
+    "base": "engineering",
+    "zh": "埃斯拉在那所大學念機械工程。"
+  }
+];
+WORDS_BY_UNIT["17"] = [
+  [
+    "elementary",
+    "基本的；初級的，基礎的"
+  ],
+  [
+    "intermediate",
+    "中等程度的；中級程度的人；作中間人"
+  ],
+  [
+    "circular",
+    "圓形的；傳單，通知"
+  ],
+  [
+    "circulate",
+    "（使）循環；（使）散布，傳播"
+  ],
+  [
+    "circulation",
+    "循環；流通；發行量"
+  ],
+  [
+    "reluctant",
+    "勉強的；不情願的"
+  ],
+  [
+    "reluctance",
+    "勉強；不情願"
+  ],
+  [
+    "fame",
+    "名氣，名聲"
+  ],
+  [
+    "frown",
+    "皺眉頭"
+  ],
+  [
+    "margin",
+    "頁邊空白；邊緣；利潤；差數"
+  ],
+  [
+    "mild",
+    "溫暖的；溫柔的；味道淡淡的"
+  ],
+  [
+    "dynamic",
+    "充滿活力的"
+  ],
+  [
+    "popularity",
+    "聲望；普及，流行"
+  ],
+  [
+    "accent",
+    "口音，腔調"
+  ],
+  [
+    "pronunciation",
+    "發音"
+  ],
+  [
+    "syllable",
+    "音節"
+  ],
+  [
+    "amateur",
+    "業餘人士；業餘的"
+  ],
+  [
+    "portray",
+    "描述，描繪"
+  ],
+  [
+    "catalog",
+    "（商品）型錄；為…編目"
+  ],
+  [
+    "bulletin",
+    "告示，公告；新聞快報"
+  ],
+  [
+    "instinct",
+    "本性；本能；直覺"
+  ],
+  [
+    "surrender",
+    "投降；（使）投降"
+  ],
+  [
+    "glimpse",
+    "瞥見"
+  ],
+  [
+    "memorize",
+    "背熟，熟記"
+  ],
+  [
+    "memorial",
+    "紀念碑；紀念的"
+  ],
+  [
+    "memorable",
+    "值得紀念的；難忘的"
+  ],
+  [
+    "oval",
+    "卵形的，橢圓形的；橢圓"
+  ],
+  [
+    "explosion",
+    "爆炸；（感情、笑聲等的）爆發"
+  ],
+  [
+    "explosive",
+    "爆炸（性）的；爆炸物"
+  ],
+  [
+    "damp",
+    "潮濕的；溼氣；使潮溼"
+  ],
+  [
+    "rage",
+    "憤怒；狂熱；發怒；肆虐"
+  ],
+  [
+    "furious",
+    "憤怒的"
+  ],
+  [
+    "frustrate",
+    "使灰心，使氣餒"
+  ],
+  [
+    "frustrated",
+    "感到灰心的，感到沮喪的"
+  ],
+  [
+    "frustrating",
+    "令人灰心的，令人沮喪的"
+  ],
+  [
+    "frustration",
+    "挫折，挫敗"
+  ],
+  [
+    "cruelty",
+    "虐待；殘酷，殘暴"
+  ],
+  [
+    "scratch",
+    "抓；抓痕"
+  ],
+  [
+    "retreat",
+    "撤退"
+  ],
+  [
+    "rescue",
+    "拯救"
+  ],
+  [
+    "globe",
+    "地球儀；地球"
+  ],
+  [
+    "profitable",
+    "有利潤的；有益的"
+  ],
+  [
+    "prosper",
+    "繁榮，興隆"
+  ],
+  [
+    "prosperous",
+    "興隆的，繁榮的"
+  ],
+  [
+    "prosperity",
+    "繁榮"
+  ],
+  [
+    "infant",
+    "嬰兒"
+  ]
+];
+KK_BY_UNIT["17"] = {
+  "elementary": "[ˌɛləˈmɛntərɪ]",
+  "intermediate": "[ˌɪntɚˈmidɪət]",
+  "circular": "[ˈsɝkjəlɚ]",
+  "circulate": "[ˈsɝkjəˌlet]",
+  "circulation": "[ˌsɝkjəˈleʃən]",
+  "reluctant": "[rɪˈlʌktənt]",
+  "reluctance": "[rɪˈlʌktəns]",
+  "fame": "[fem]",
+  "frown": "[fraʊn]",
+  "margin": "[ˈmɑrdʒɪn]",
+  "mild": "[maɪld]",
+  "dynamic": "[daɪˈnæmɪk]",
+  "popularity": "[ˌpɑpjəˈlærətɪ]",
+  "accent": "[ˈæksənt]",
+  "pronunciation": "[prəˌnʌnsɪˈeʃən]",
+  "syllable": "[ˈsɪləbl]",
+  "amateur": "[ˈæməˌtʃɚ]",
+  "portray": "[pɔrˈtre]",
+  "catalog": "[ˈkætəlɔɡ]",
+  "bulletin": "[ˈbʊlətən]",
+  "instinct": "[ˈɪnstɪŋkt]",
+  "surrender": "[səˈrɛndɚ]",
+  "glimpse": "[ɡlɪmps]",
+  "memorize": "[ˈmɛməˌraɪz]",
+  "memorial": "[məˈmorɪəl]",
+  "memorable": "[ˈmɛmərəbl]",
+  "oval": "[ˈovl]",
+  "explosion": "[ɪkˈsploʒən]",
+  "explosive": "[ɪkˈsplosɪv]",
+  "damp": "[dæmp]",
+  "rage": "[redʒ]",
+  "furious": "[ˈfjʊrɪəs]",
+  "frustrate": "[ˈfrʌsˌtret]",
+  "frustrated": "[ˈfrʌstretɪd]",
+  "frustrating": "[ˈfrʌstretɪŋ]",
+  "frustration": "[frʌˈstreʃən]",
+  "cruelty": "[ˈkruəltɪ]",
+  "scratch": "[skrætʃ]",
+  "retreat": "[rɪˈtrit]",
+  "rescue": "[ˈrɛskju]",
+  "globe": "[ɡlob]",
+  "profitable": "[ˈprɑfɪtəbl]",
+  "prosper": "[ˈprɑspɚ]",
+  "prosperous": "[ˈprɑspərəs]",
+  "prosperity": "[prɑsˈpɛrətɪ]",
+  "infant": "[ˈɪnfənt]"
+};
+SENTENCES_BY_UNIT["17"] = [
+  {
+    "s": "There was an {blank} error on the first page of the book.",
+    "blank": "elementary",
+    "base": "elementary",
+    "zh": "這本書的第一頁出現很基本的錯誤。"
+  },
+  {
+    "s": "The article is too difficult for {blank} students of English.",
+    "blank": "intermediate",
+    "base": "intermediate",
+    "zh": "這篇文章對英文中等程度的學生來說太難了。"
+  },
+  {
+    "s": "The full moon has a {blank} shape.",
+    "blank": "circular",
+    "base": "circular",
+    "zh": "滿月的形狀是圓的。"
+  },
+  {
+    "s": "Jessica turned on the fan to {blank} the air around the room.",
+    "blank": "circulate",
+    "base": "circulate",
+    "zh": "潔西卡打開電扇來讓房間內的空氣流通。"
+  },
+  {
+    "s": "Good blood {blank} is essential to good health.",
+    "blank": "circulation",
+    "base": "circulation",
+    "zh": "良好的血液循環對健康很重要。"
+  },
+  {
+    "s": "Feeling sad, Tanya gave me a {blank} smile.",
+    "blank": "reluctant",
+    "base": "reluctant",
+    "zh": "譚雅很難過，對著我苦笑。"
+  },
+  {
+    "s": "Jack has a {blank} to take part in any physical activity.",
+    "blank": "reluctance",
+    "base": "reluctance",
+    "zh": "傑克不想參加任何體育活動。"
+  },
+  {
+    "s": "Patrick achieved great {blank} as a photographer.",
+    "blank": "fame",
+    "base": "fame",
+    "zh": "派翠克成了聲名大噪的攝影師。"
+  },
+  {
+    "s": "Edward read his brother's letter with a {blank}.",
+    "blank": "frown",
+    "base": "frown",
+    "zh": "愛德華看著他弟弟的信，面露不悅之色。"
+  },
+  {
+    "s": "Please write your contact information in the {blank}.",
+    "blank": "margin",
+    "base": "margin",
+    "zh": "請把你的聯絡資料寫在紙邊空白處。"
+  },
+  {
+    "s": "The climate was rather {blank} when we visited Alaska.",
+    "blank": "mild",
+    "base": "mild",
+    "zh": "我們在阿拉斯加時天氣特別溫暖。"
+  },
+  {
+    "s": "Stacey is so {blank} that she is able to work during the day and moonlight at night.",
+    "blank": "dynamic",
+    "base": "dynamic",
+    "zh": "史黛西精力充沛，因此能白天工作晚上兼差。"
+  },
+  {
+    "s": "The actor enjoyed great {blank} for over twenty years.",
+    "blank": "popularity",
+    "base": "popularity",
+    "zh": "這位演員享有很高的聲望達 20 多年之久。"
+  },
+  {
+    "s": "Mr. Sato speaks English with a heavy Japanese {blank}.",
+    "blank": "accent",
+    "base": "accent",
+    "zh": "佐藤先生講英語有濃厚的日本腔。"
+  },
+  {
+    "s": "John doesn't like to speak English; he thinks his {blank} is poor.",
+    "blank": "pronunciation",
+    "base": "pronunciation",
+    "zh": "約翰不喜歡說英語；他認為他的發音很差。"
+  },
+  {
+    "s": "There are three {blank} in the word \"beautiful\".",
+    "blank": "syllables",
+    "base": "syllable",
+    "zh": "『beautiful』一字有 3 個音節。"
+  },
+  {
+    "s": "These photos were taken by {blank}.",
+    "blank": "amateurs",
+    "base": "amateur",
+    "zh": "這些照片都是業餘愛好者拍的。"
+  },
+  {
+    "s": "That movie {blank} the famous writer as a very romantic man.",
+    "blank": "portrays",
+    "base": "portray",
+    "zh": "那部電影把該知名作家描述成一個浪漫的男子。"
+  },
+  {
+    "s": "Please refer to our {blank} for a complete list of our products.",
+    "blank": "catalog",
+    "base": "catalog",
+    "zh": "我們完整的商品明細請參照我們的型錄。"
+  },
+  {
+    "s": "There's an hourly news {blank} on this radio station.",
+    "blank": "bulletin",
+    "base": "bulletin",
+    "zh": "這家廣播電臺每小時都有新聞播報。"
+  },
+  {
+    "s": "Fear of the unknown is a common {blank}.",
+    "blank": "instinct",
+    "base": "instinct",
+    "zh": "對未知的恐懼是人類共有的本性。"
+  },
+  {
+    "s": "After days of battle, the enemy troops finally {blank}.",
+    "blank": "surrendered",
+    "base": "surrender",
+    "zh": "經過連日交戰，敵軍終於投降了。"
+  },
+  {
+    "s": "Jack caught a {blank} of Ella out of the corner of his eye.",
+    "blank": "glimpse",
+    "base": "glimpse",
+    "zh": "傑克用眼角餘光很快地看了艾拉一眼。"
+  },
+  {
+    "s": "When learning English, do not {blank} words only. What's even more important is that you know how to use these words.",
+    "blank": "memorize",
+    "base": "memorize",
+    "zh": "學英文時，不要只背單字。更重要的是，你應懂得如何使用這些單字。"
+  },
+  {
+    "s": "In most English villages there is a war {blank}.",
+    "blank": "memorial",
+    "base": "memorial",
+    "zh": "英國大部分的村莊都有一個戰爭紀念碑。"
+  },
+  {
+    "s": "My parents and I spent a {blank} vacation in the Alps last summer.",
+    "blank": "memorable",
+    "base": "memorable",
+    "zh": "我和爸媽去年夏天在阿爾卑斯山度過一個難忘的假期。"
+  },
+  {
+    "s": "The designer shaped the seat like an {blank}.",
+    "blank": "oval",
+    "base": "oval",
+    "zh": "設計師把椅子設計成橢圓形。"
+  },
+  {
+    "s": "The men made preparations for the {blank} of the dynamite.",
+    "blank": "explosion",
+    "base": "explosion",
+    "zh": "這些人正準備引爆炸藥。"
+  },
+  {
+    "s": "Be careful when handling these {blank} substances.",
+    "blank": "explosive",
+    "base": "explosive",
+    "zh": "處理這些會爆炸的東西時要小心。"
+  },
+  {
+    "s": "The lawn was {blank} with dew.",
+    "blank": "damp",
+    "base": "damp",
+    "zh": "草地被露水弄得溼溼的。"
+  },
+  {
+    "s": "Never let your {blank} get the best of you.",
+    "blank": "rage",
+    "base": "rage",
+    "zh": "千萬不要讓你的憤怒戰勝你。"
+  },
+  {
+    "s": "Mr. Miller was {blank} about being fooled by his students.",
+    "blank": "furious",
+    "base": "furious",
+    "zh": "米勒老師非常生氣被學生耍了。"
+  },
+  {
+    "s": "The fact that Glen's company is going to shut down really {blank} him.",
+    "blank": "frustrates",
+    "base": "frustrate",
+    "zh": "葛倫的公司即將關閉一事使他心煩意亂。"
+  },
+  {
+    "s": "The fans felt really {blank} with the outfielder's repeated errors.",
+    "blank": "frustrated",
+    "base": "frustrated",
+    "zh": "那位外野手不斷失誤，令球迷感到灰心。"
+  },
+  {
+    "s": "Handling customers' complaints can be very {blank} at times.",
+    "blank": "frustrating",
+    "base": "frustrating",
+    "zh": "處理客戶的申訴有時真令人沮喪。"
+  },
+  {
+    "s": "If you can learn not to be knocked down by {blank}, you'll get somewhere.",
+    "blank": "frustration",
+    "base": "frustration",
+    "zh": "你若能學會不被挫折擊倒，就能成大器。"
+  },
+  {
+    "s": "I can't stand to see {blank} inflicted upon animals.",
+    "blank": "cruelty",
+    "base": "cruelty",
+    "zh": "我不忍心看到動物所受的虐待。"
+  },
+  {
+    "s": "It's only a {blank}. It'll heal very soon.",
+    "blank": "scratch",
+    "base": "scratch",
+    "zh": "這只是抓傷而已。它很快就會好了。"
+  },
+  {
+    "s": "The troops {blank} when they knew they couldn't win the battle.",
+    "blank": "retreated",
+    "base": "retreat",
+    "zh": "當部隊發覺打不贏戰爭後，便下令撤退。"
+  },
+  {
+    "s": "The fireman died trying to {blank} a child from the blaze.",
+    "blank": "rescue",
+    "base": "rescue",
+    "zh": "那名消防員企圖拯救孩童時葬身火場。"
+  },
+  {
+    "s": "We tried to find the tiny country on the {blank}.",
+    "blank": "globe",
+    "base": "globe",
+    "zh": "我們試圖在地球儀上找到這個小國家。"
+  },
+  {
+    "s": "That cram school is a highly {blank} business.",
+    "blank": "profitable",
+    "base": "profitable",
+    "zh": "那間補習班是間高利潤的事業。"
+  },
+  {
+    "s": "The store {blank} under new management.",
+    "blank": "prospered",
+    "base": "prosper",
+    "zh": "這家店在新的經營策略下生意興隆。"
+  },
+  {
+    "s": "My father was the owner of several {blank} hotels.",
+    "blank": "prosperous",
+    "base": "prosperous",
+    "zh": "我父親擁有幾家生意興隆的旅館。"
+  },
+  {
+    "s": "In times of {blank}, it is easy to find a job.",
+    "blank": "prosperity",
+    "base": "prosperity",
+    "zh": "景氣好的時候找工作很容易。"
+  },
+  {
+    "s": "{blank} should be lovingly cared for.",
+    "blank": "Infants",
+    "base": "infant",
+    "zh": "嬰兒應該以愛心來照顧。"
+  }
+];
+WORDS_BY_UNIT["DEC1"] = [
+  [
+    "dust",
+    "灰塵"
+  ],
+  [
+    "practical",
+    "實際的；實用的"
+  ],
+  [
+    "tag",
+    "標籤"
+  ],
+  [
+    "embarrassment",
+    "尷尬"
+  ],
+  [
+    "scarf",
+    "圍巾"
+  ],
+  [
+    "enclose",
+    "附入；隨…附上"
+  ],
+  [
+    "awkward",
+    "難堪的；尷尬的"
+  ],
+  [
+    "conscious",
+    "自覺的；刻意的"
+  ],
+  [
+    "transform",
+    "改變；轉換"
+  ],
+  [
+    "decoration",
+    "裝飾；裝飾品"
+  ],
+  [
+    "atmosphere",
+    "氛圍；氣氛"
+  ],
+  [
+    "plentiful",
+    "豐富的，多的"
+  ],
+  [
+    "venue",
+    "舉行地點；會場"
+  ],
+  [
+    "soar",
+    "翺翔，飛翔"
+  ],
+  [
+    "scent",
+    "香味"
+  ],
+  [
+    "boast",
+    "擁有（值得自豪的東西）"
+  ],
+  [
+    "mystery",
+    "謎，難以理解的事物"
+  ],
+  [
+    "breath",
+    "呼吸；氣息"
+  ],
+  [
+    "hopeful",
+    "抱有希望的"
+  ],
+  [
+    "emotional",
+    "激動的；感人的"
+  ],
+  [
+    "immediate",
+    "立即的"
+  ],
+  [
+    "satisfaction",
+    "滿足"
+  ],
+  [
+    "constantly",
+    "不斷地"
+  ],
+  [
+    "clutter",
+    "雜亂"
+  ],
+  [
+    "document",
+    "文件，文檔"
+  ],
+  [
+    "crucial",
+    "至關重要的；關鍵的"
+  ],
+  [
+    "notification",
+    "通知"
+  ],
+  [
+    "alert",
+    "提醒；警報"
+  ],
+  [
+    "intensive",
+    "密集的"
+  ],
+  [
+    "restore",
+    "恢復；修復"
+  ],
+  [
+    "hemisphere",
+    "半球"
+  ],
+  [
+    "digestion",
+    "消化（能力）"
+  ],
+  [
+    "interference",
+    "干擾；干預"
+  ],
+  [
+    "assess",
+    "評定；估算"
+  ],
+  [
+    "variation",
+    "差異；變化"
+  ],
+  [
+    "drought",
+    "乾旱；旱災"
+  ],
+  [
+    "crocodile",
+    "鱷魚"
+  ],
+  [
+    "massive",
+    "巨大的；大量的"
+  ],
+  [
+    "undergo",
+    "經歷；承受"
+  ],
+  [
+    "essential",
+    "必要的"
+  ],
+  [
+    "refer",
+    "提及；涉及"
+  ],
+  [
+    "evaluation",
+    "評估"
+  ],
+  [
+    "complicate",
+    "使複雜化"
+  ],
+  [
+    "defense",
+    "防禦；保護"
+  ],
+  [
+    "prescribe",
+    "開（藥）"
+  ],
+  [
+    "sensitivity",
+    "敏感"
+  ],
+  [
+    "conduct",
+    "指揮；引導"
+  ],
+  [
+    "choir",
+    "合唱團"
+  ],
+  [
+    "sibling",
+    "兄弟姊妹"
+  ],
+  [
+    "academy",
+    "專科學院；學會"
+  ],
+  [
+    "breakthrough",
+    "突破；重大進展"
+  ]
+];
+KK_BY_UNIT["DEC1"] = {
+  "dust": "[dʌst]",
+  "practical": "[ˈpræktɪkəl]",
+  "tag": "[tæɡ]",
+  "embarrassment": "[ɛmˈbærəsmənt]",
+  "scarf": "[skɑrf]",
+  "enclose": "[ɛnˈkloz]",
+  "awkward": "[ˈɔkwɚd]",
+  "conscious": "[ˈkɑnʃəs]",
+  "transform": "[trænsˈfɔrm]",
+  "decoration": "[ˌdɛkəˈreʃən]",
+  "atmosphere": "[ˈætməˌsfɪr]",
+  "plentiful": "[ˈplɛntɪfəl]",
+  "venue": "[ˈvɛnju]",
+  "soar": "[sɔr]",
+  "scent": "[sɛnt]",
+  "boast": "[bost]",
+  "mystery": "[ˈmɪstəri]",
+  "breath": "[brɛθ]",
+  "hopeful": "[ˈhopfəl]",
+  "emotional": "[ɪˈmoʃənəl]",
+  "immediate": "[ɪˈmidiɪt]",
+  "satisfaction": "[ˌsætɪsˈfækʃən]",
+  "constantly": "[ˈkɑnstəntli]",
+  "clutter": "[ˈklʌtɚ]",
+  "document": "[ˈdɑkjəmənt]",
+  "crucial": "[ˈkruʃəl]",
+  "notification": "[ˌnotəfɪˈkeʃən]",
+  "alert": "[əˈlɝt]",
+  "intensive": "[ɪnˈtɛnsɪv]",
+  "restore": "[rɪˈstɔr]",
+  "hemisphere": "[ˈhɛmɪˌsfɪr]",
+  "digestion": "[daɪˈdʒɛstʃən]",
+  "interference": "[ˌɪntɚˈfɪrəns]",
+  "assess": "[əˈsɛs]",
+  "variation": "[ˌvɛriˈeʃən]",
+  "drought": "[draʊt]",
+  "crocodile": "[ˈkrɑkəˌdaɪl]",
+  "massive": "[ˈmæsɪv]",
+  "undergo": "[ˌʌndɚˈɡo]",
+  "essential": "[ɪˈsɛnʃəl]",
+  "refer": "[rɪˈfɝ]",
+  "evaluation": "[ɪˌvæljuˈeʃən]",
+  "complicate": "[ˈkɑmplɪˌket]",
+  "defense": "[dɪˈfɛns]",
+  "prescribe": "[prɪˈskraɪb]",
+  "sensitivity": "[ˌsɛnsɪˈtɪvɪti]",
+  "conduct": "[kənˈdʌkt]",
+  "choir": "[kwaɪr]",
+  "sibling": "[ˈsɪblɪŋ]",
+  "academy": "[əˈkædəmi]",
+  "breakthrough": "[ˈbrekˌθru]"
+};
+SENTENCES_BY_UNIT["DEC1"] = [
+  {
+    "s": "There is so much {blank} on everything that I didn't want to touch anything.",
+    "blank": "dust",
+    "base": "dust",
+    "zh": "每樣東西上都有好多灰塵，讓我什麼都不想碰。"
+  },
+  {
+    "s": "That is not a {blank} car if you have kids.",
+    "blank": "practical",
+    "base": "practical",
+    "zh": "如果你有小孩，那不是一輛實用的車。"
+  },
+  {
+    "s": "The {blank} says this gift is for Melanie.",
+    "blank": "tag",
+    "base": "tag",
+    "zh": "標籤上寫著這份禮物是要送給梅蘭妮的。"
+  },
+  {
+    "s": "Jeff tried to hide his {blank} when he gave the wrong answer.",
+    "blank": "embarrassment",
+    "base": "embarrassment",
+    "zh": "傑夫答錯時試圖掩飾他的尷尬。"
+  },
+  {
+    "s": "Josie's {blank} goes well with her coat.",
+    "blank": "scarf",
+    "base": "scarf",
+    "zh": "喬西的圍巾很搭她的外套。"
+  },
+  {
+    "s": "Jackie {blank} some money in her letter to her daughter.",
+    "blank": "enclosed",
+    "base": "enclose",
+    "zh": "潔琪在給女兒的信中附上了一些錢。"
+  },
+  {
+    "s": "Bill changed the topic of conversation when it got {blank}.",
+    "blank": "awkward",
+    "base": "awkward",
+    "zh": "當談話變得尷尬時，比爾換了話題。"
+  },
+  {
+    "s": "She made a {blank} decision to spend less money.",
+    "blank": "conscious",
+    "base": "conscious",
+    "zh": "她做了一個刻意的決定要少花點錢。"
+  },
+  {
+    "s": "During the popular musical, the stage {blank} into a secret lake.",
+    "blank": "transforms",
+    "base": "transform",
+    "zh": "在這場受歡迎的音樂劇中，舞台變換成一座秘密湖泊。"
+  },
+  {
+    "s": "This year I'm using blue and silver {blank} on my Christmas tree.",
+    "blank": "decorations",
+    "base": "decoration",
+    "zh": "今年我在聖誕樹上用藍色和銀色的裝飾品。"
+  },
+  {
+    "s": "The night market's {blank} is always exciting and energetic.",
+    "blank": "atmosphere",
+    "base": "atmosphere",
+    "zh": "夜市的氣氛總是令人興奮又充滿活力。"
+  },
+  {
+    "s": "In Kim's area, jobs are {blank} and salaries are good.",
+    "blank": "plentiful",
+    "base": "plentiful",
+    "zh": "在金所住的地區，工作機會豐富而且薪水不錯。"
+  },
+  {
+    "s": "During the World Cup, thousands of fans marched into the {blank}, cheering for their team.",
+    "blank": "venue",
+    "base": "venue",
+    "zh": "在世界盃期間，數以千計的球迷湧入會場，為他們的球隊加油。"
+  },
+  {
+    "s": "We watched the eagle {blank} above the mountains and the blue lake.",
+    "blank": "soar",
+    "base": "soar",
+    "zh": "我們看著老鷹在群山和藍色的湖泊上空翺翔。"
+  },
+  {
+    "s": "Throughout the year, certain {blank} remind me of the holidays.",
+    "blank": "scents",
+    "base": "scent",
+    "zh": "一整年中，某些香味總會讓我想起節日。"
+  },
+  {
+    "s": "{blank} an amazing pool and three restaurants, the new hotel was a pleasure to stay in.",
+    "blank": "Boasting",
+    "base": "boast",
+    "zh": "這間新飯店擁有很棒的泳池和三家餐廳，住起來非常舒適。"
+  },
+  {
+    "s": "The disappearance of the dog remains a {blank}.",
+    "blank": "mystery",
+    "base": "mystery",
+    "zh": "這隻狗的失蹤仍然是個謎。"
+  },
+  {
+    "s": "She took a deep {blank} before giving her speech.",
+    "blank": "breath",
+    "base": "breath",
+    "zh": "她在演講前深吸了一口氣。"
+  },
+  {
+    "s": "The team is {blank} about winning the championship.",
+    "blank": "hopeful",
+    "base": "hopeful",
+    "zh": "這支隊伍對贏得冠軍抱有希望。"
+  },
+  {
+    "s": "The movie was so {blank} that many people cried.",
+    "blank": "emotional",
+    "base": "emotional",
+    "zh": "這部電影非常感人，讓許多人都哭了。"
+  },
+  {
+    "s": "The police took {blank} action to stop the crime.",
+    "blank": "immediate",
+    "base": "immediate",
+    "zh": "警方採取了立即的行動來阻止這起犯罪。"
+  },
+  {
+    "s": "She felt a sense of {blank} after finishing the difficult task.",
+    "blank": "satisfaction",
+    "base": "satisfaction",
+    "zh": "完成這項困難的任務後，她感到一陣滿足感。"
+  },
+  {
+    "s": "The child {blank} asked questions during the long car ride.",
+    "blank": "constantly",
+    "base": "constantly",
+    "zh": "這名孩子在漫長的車程中不斷地問問題。"
+  },
+  {
+    "s": "The {blank} on his desk made working more difficult.",
+    "blank": "clutter",
+    "base": "clutter",
+    "zh": "他書桌上的雜亂讓工作變得更困難。"
+  },
+  {
+    "s": "Please read the {blank} before signing your name.",
+    "blank": "document",
+    "base": "document",
+    "zh": "簽名前請先閱讀這份文件。"
+  },
+  {
+    "s": "Clear communication is {blank} during an emergency.",
+    "blank": "crucial",
+    "base": "crucial",
+    "zh": "在緊急情況下，清楚的溝通至關重要。"
+  },
+  {
+    "s": "She ignored the {blank} and continued reading.",
+    "blank": "notification",
+    "base": "notification",
+    "zh": "她忽略了通知並繼續閱讀。"
+  },
+  {
+    "s": "The weather {blank} warned people about heavy rain.",
+    "blank": "alert",
+    "base": "alert",
+    "zh": "氣象警報警告民眾注意豪雨。"
+  },
+  {
+    "s": "The team completed an {blank} training program.",
+    "blank": "intensive",
+    "base": "intensive",
+    "zh": "該團隊完成了一項密集的訓練計畫。"
+  },
+  {
+    "s": "The workers {blank} the old building carefully.",
+    "blank": "restored",
+    "base": "restore",
+    "zh": "工人們仔細地修復了這棟老建築。"
+  },
+  {
+    "s": "December is winter in the Northern {blank} but summer in the Southern Hemisphere.",
+    "blank": "Hemisphere",
+    "base": "hemisphere",
+    "zh": "十二月在北半球是冬天，但在南半球卻是夏天。"
+  },
+  {
+    "s": "Drinking water is important to help with {blank}.",
+    "blank": "digestion",
+    "base": "digestion",
+    "zh": "喝水對於幫助消化很重要。"
+  },
+  {
+    "s": "His {blank} with the plan caused her secret identity to be revealed.",
+    "blank": "interference",
+    "base": "interference",
+    "zh": "他對計畫的干預導致她的秘密身分曝光。"
+  },
+  {
+    "s": "Before taking action, she wants to take some time to {blank} the situation.",
+    "blank": "assess",
+    "base": "assess",
+    "zh": "在採取行動之前，她想花點時間評估一下情況。"
+  },
+  {
+    "s": "Romance novels all have similar plots, but the {blank} between these books keep them interesting.",
+    "blank": "variations",
+    "base": "variation",
+    "zh": "言情小說的情節都很相似，但這些書之間的變化讓它們保有吸引力。"
+  },
+  {
+    "s": "Many people died because they could not grow food during the {blank}.",
+    "blank": "drought",
+    "base": "drought",
+    "zh": "許多人在乾旱期間因為無法種植糧食而喪生。"
+  },
+  {
+    "s": "We saw four {blank} at the zoo.",
+    "blank": "crocodiles",
+    "base": "crocodile",
+    "zh": "我們在動物園看到了四隻鱷魚。"
+  },
+  {
+    "s": "Many visitors to this city pay to go to the top of the {blank} skyscraper.",
+    "blank": "massive",
+    "base": "massive",
+    "zh": "許多來到這座城市的遊客會付費登上這座巨大摩天大樓的頂端。"
+  },
+  {
+    "s": "The book's main character {blank} many changes in the first two chapters.",
+    "blank": "undergoes",
+    "base": "undergo",
+    "zh": "這本書的主角在前兩章經歷了許多變化。"
+  },
+  {
+    "s": "Just include the {blank} information in your report; I don't need a lot of details.",
+    "blank": "essential",
+    "base": "essential",
+    "zh": "在你的報告中只需包含必要的資訊，我不需要太多細節。"
+  },
+  {
+    "s": "Actor Dwayne Johnson, popularly {blank} to as \"The Rock,\" is also a film producer.",
+    "blank": "referred",
+    "base": "refer",
+    "zh": "常被稱為「巨石強森」的演員巨石·強森也是一位電影製片人。"
+  },
+  {
+    "s": "Theresa's dad will receive a complete {blank} of his medical condition.",
+    "blank": "evaluation",
+    "base": "evaluation",
+    "zh": "泰瑞莎的爸爸將接受他健康狀況的完整評估。"
+  },
+  {
+    "s": "This year's new rules will {blank} the tax system much more.",
+    "blank": "complicate",
+    "base": "complicate",
+    "zh": "今年的新規定會讓稅制變得更加複雜。"
+  },
+  {
+    "s": "Vitamin C increases the body's {blank} against infection.",
+    "blank": "defense",
+    "base": "defense",
+    "zh": "維生素 C 能增強身體抵抗感染的防禦力。"
+  },
+  {
+    "s": "Your doctor will probably {blank} something for pain.",
+    "blank": "prescribe",
+    "base": "prescribe",
+    "zh": "你的醫生可能會開一些止痛藥。"
+  },
+  {
+    "s": "Following my eye exam, I briefly had an increased {blank} to bright lights.",
+    "blank": "sensitivity",
+    "base": "sensitivity",
+    "zh": "做完視力檢查後，我短時間內對強光變得更加敏感。"
+  },
+  {
+    "s": "He showed his passion for music by {blank} the orchestra with dramatic movements.",
+    "blank": "conducting",
+    "base": "conduct",
+    "zh": "他以戲劇性的動作指揮交響樂團，展現了對音樂的熱情。"
+  },
+  {
+    "s": "The Christmas Eve service ended with us lighting candles as the {blank} sang Silent Night.",
+    "blank": "choir",
+    "base": "choir",
+    "zh": "平安夜禮拜在合唱團演唱《平安夜》時我們點亮蠟燭畫下句點。"
+  },
+  {
+    "s": "Though they often fought as children, the {blank} grew closer as they got older.",
+    "blank": "siblings",
+    "base": "sibling",
+    "zh": "雖然他們小時候常吵架，但隨著長大，這對兄弟姊妹變得更親近了。"
+  },
+  {
+    "s": "Bella was excited when she learned of her acceptance to the dance {blank}.",
+    "blank": "academy",
+    "base": "academy",
+    "zh": "貝拉得知自己被舞蹈學院錄取時非常興奮。"
+  },
+  {
+    "s": "This is one of the greatest scientific {blank} of the century!",
+    "blank": "breakthroughs",
+    "base": "breakthrough",
+    "zh": "這是本世紀最偉大的科學突破之一！"
+  }
+];
+WORDS_BY_UNIT["DEC2"] = [
+  [
+    "genre",
+    "類型，體裁"
+  ],
+  [
+    "collaboration",
+    "合作；協作"
+  ],
+  [
+    "hormone",
+    "荷爾蒙，激素"
+  ],
+  [
+    "multiple",
+    "多個的"
+  ],
+  [
+    "audience",
+    "觀眾"
+  ],
+  [
+    "familiar",
+    "熟悉的"
+  ],
+  [
+    "similarity",
+    "相似"
+  ],
+  [
+    "plot",
+    "情節"
+  ],
+  [
+    "defeat",
+    "打敗"
+  ],
+  [
+    "scan",
+    "快速瀏覽；掃描"
+  ],
+  [
+    "rehearsal",
+    "排練，排演"
+  ],
+  [
+    "hostage",
+    "人質"
+  ],
+  [
+    "suspicious",
+    "可疑的"
+  ],
+  [
+    "proposal",
+    "提案；計畫"
+  ],
+  [
+    "crack",
+    "破解；解決"
+  ],
+  [
+    "ambitious",
+    "野心勃勃的；有雄心的"
+  ],
+  [
+    "participation",
+    "參加，參與"
+  ],
+  [
+    "commit",
+    "投入；致力於"
+  ],
+  [
+    "jewelry",
+    "首飾；珠寶"
+  ],
+  [
+    "technique",
+    "技巧"
+  ],
+  [
+    "instructor",
+    "講師；教練"
+  ],
+  [
+    "curiosity",
+    "好奇心"
+  ],
+  [
+    "invitation",
+    "邀請"
+  ],
+  [
+    "gaze",
+    "盯著看，凝視"
+  ],
+  [
+    "provoking",
+    "令人惱怒的"
+  ],
+  [
+    "worthwhile",
+    "值得的"
+  ],
+  [
+    "hasten",
+    "趕快，趕緊"
+  ],
+  [
+    "bound",
+    "跳躍；彈起"
+  ],
+  [
+    "urge",
+    "敦促；力勸"
+  ],
+  [
+    "splendid",
+    "極佳的；華麗的"
+  ],
+  [
+    "prosperous",
+    "富裕的"
+  ],
+  [
+    "simulate",
+    "模擬；模仿"
+  ],
+  [
+    "contradiction",
+    "矛盾"
+  ],
+  [
+    "recruit",
+    "招聘；徵募"
+  ],
+  [
+    "immune",
+    "免疫的"
+  ],
+  [
+    "consent",
+    "同意；允許"
+  ],
+  [
+    "spacecraft",
+    "太空船"
+  ],
+  [
+    "midst",
+    "中間，當中"
+  ],
+  [
+    "indispensable",
+    "不可或缺的"
+  ],
+  [
+    "tap",
+    "輕觸"
+  ],
+  [
+    "unlike",
+    "與…不同"
+  ],
+  [
+    "formula",
+    "公式；慣例"
+  ],
+  [
+    "portray",
+    "描繪；扮演"
+  ],
+  [
+    "adapt",
+    "改編；適應"
+  ],
+  [
+    "combination",
+    "結合"
+  ],
+  [
+    "farewell",
+    "告別；辭行"
+  ],
+  [
+    "unfold",
+    "發展；展開"
+  ],
+  [
+    "awe",
+    "使驚嘆；使敬畏"
+  ],
+  [
+    "hardship",
+    "艱苦"
+  ],
+  [
+    "scramble",
+    "爭搶；倉促行動"
+  ],
+  [
+    "triumph",
+    "勝利；巨大成功"
+  ]
+];
+KK_BY_UNIT["DEC2"] = {
+  "genre": "[ˈʒɑnrə]",
+  "collaboration": "[kəˌlæbəˈreʃən]",
+  "hormone": "[ˈhɔrˌmon]",
+  "multiple": "[ˈmʌltəpəl]",
+  "audience": "[ˈɔdiəns]",
+  "familiar": "[fəˈmɪljɚ]",
+  "similarity": "[ˌsɪməˈlærɪti]",
+  "plot": "[plɑt]",
+  "defeat": "[dɪˈfit]",
+  "scan": "[skæn]",
+  "rehearsal": "[rɪˈhɝsəl]",
+  "hostage": "[ˈhɑstɪdʒ]",
+  "suspicious": "[səˈspɪʃəs]",
+  "proposal": "[prəˈpozəl]",
+  "crack": "[kræk]",
+  "ambitious": "[æmˈbɪʃəs]",
+  "participation": "[pɑrˌtɪsəˈpeʃən]",
+  "commit": "[kəˈmɪt]",
+  "jewelry": "[ˈdʒuəlri]",
+  "technique": "[tɛkˈnik]",
+  "instructor": "[ɪnˈstrʌktɚ]",
+  "curiosity": "[ˌkjuriˈɑsɪti]",
+  "invitation": "[ˌɪnvɪˈteʃən]",
+  "gaze": "[ɡez]",
+  "provoking": "[prəˈvokɪŋ]",
+  "worthwhile": "[ˈwɝθˈwaɪl]",
+  "hasten": "[ˈhesən]",
+  "bound": "[baʊnd]",
+  "urge": "[ɝdʒ]",
+  "splendid": "[ˈsplɛndɪd]",
+  "prosperous": "[ˈprɑspɚəs]",
+  "simulate": "[ˈsɪmjəˌlet]",
+  "contradiction": "[ˌkɑntrəˈdɪkʃən]",
+  "recruit": "[rɪˈkrut]",
+  "immune": "[ɪˈmjun]",
+  "consent": "[kənˈsɛnt]",
+  "spacecraft": "[ˈspesˌkræft]",
+  "midst": "[mɪdst]",
+  "indispensable": "[ˌɪndɪˈspɛnsəbəl]",
+  "tap": "[tæp]",
+  "unlike": "[ʌnˈlaɪk]",
+  "formula": "[ˈfɔrmjələ]",
+  "portray": "[pɔrˈtre]",
+  "adapt": "[əˈdæpt]",
+  "combination": "[ˌkɑmbəˈneʃən]",
+  "farewell": "[fɛrˈwɛl]",
+  "unfold": "[ʌnˈfold]",
+  "awe": "[ɔ]",
+  "hardship": "[ˈhɑrdˌʃɪp]",
+  "scramble": "[ˈskræmbəl]",
+  "triumph": "[ˈtraɪəmf]"
+};
+SENTENCES_BY_UNIT["DEC2"] = [
+  {
+    "s": "What book {blank} do you like to read?",
+    "blank": "genres",
+    "base": "genre",
+    "zh": "你喜歡讀什麼類型的書？"
+  },
+  {
+    "s": "The project's success is due to group {blank}.",
+    "blank": "collaboration",
+    "base": "collaboration",
+    "zh": "這個計畫的成功歸功於團隊合作。"
+  },
+  {
+    "s": "{blank} levels can have a powerful effect on a person's emotions.",
+    "blank": "Hormone",
+    "base": "hormone",
+    "zh": "荷爾蒙的濃度會對一個人的情緒產生強大影響。"
+  },
+  {
+    "s": "We will visit {blank} cities on our trip.",
+    "blank": "multiple",
+    "base": "multiple",
+    "zh": "我們在這次旅行中會造訪多個城市。"
+  },
+  {
+    "s": "The entire {blank} stood up and clapped at the end of the play.",
+    "blank": "audience",
+    "base": "audience",
+    "zh": "在戲劇結束時，全體觀眾起立鼓掌。"
+  },
+  {
+    "s": "Her face seemed {blank}, but I couldn't remember her name.",
+    "blank": "familiar",
+    "base": "familiar",
+    "zh": "她的臉看起來很熟悉，但我記不起她的名字。"
+  },
+  {
+    "s": "There is a {blank} in subject between the two paintings.",
+    "blank": "similarity",
+    "base": "similarity",
+    "zh": "這兩幅畫的主題有相似之處。"
+  },
+  {
+    "s": "Can you tell me about the {blank} of the book?",
+    "blank": "plot",
+    "base": "plot",
+    "zh": "你能跟我說說這本書的情節嗎？"
+  },
+  {
+    "s": "Our basketball team {blank} Sam's team.",
+    "blank": "defeated",
+    "base": "defeat",
+    "zh": "我們的籃球隊打敗了山姆的球隊。"
+  },
+  {
+    "s": "Eva's boss {blank} the report before making any comments.",
+    "blank": "scanned",
+    "base": "scan",
+    "zh": "伊娃的老闆在發表任何意見前先快速瀏覽了報告。"
+  },
+  {
+    "s": "The band {blank} lasted until 9 p.m.",
+    "blank": "rehearsal",
+    "base": "rehearsal",
+    "zh": "樂團的排練持續到晚上九點。"
+  },
+  {
+    "s": "The enemy took 15 {blank} when they attacked the village.",
+    "blank": "hostages",
+    "base": "hostage",
+    "zh": "敵軍攻擊村莊時挾持了十五名人質。"
+  },
+  {
+    "s": "Nate's behavior is {blank}; I wonder what he's up to.",
+    "blank": "suspicious",
+    "base": "suspicious",
+    "zh": "奈特的行為很可疑，我真想知道他在打什麼主意。"
+  },
+  {
+    "s": "Irene's project {blank} was accepted by the team.",
+    "blank": "proposal",
+    "base": "proposal",
+    "zh": "艾琳的專案提案被團隊採納了。"
+  },
+  {
+    "s": "The police finally {blank} the case and arrested the thief.",
+    "blank": "cracked",
+    "base": "crack",
+    "zh": "警方終於破解了這個案子並逮捕了小偷。"
+  },
+  {
+    "s": "Naomi is so {blank} that she takes credit for other's ideas to get ahead.",
+    "blank": "ambitious",
+    "base": "ambitious",
+    "zh": "娜歐蜜太有野心了，為了出人頭地甚至把別人的點子據為己有。"
+  },
+  {
+    "s": "The entire class's {blank} in the science fair is required.",
+    "blank": "participation",
+    "base": "participation",
+    "zh": "全班同學都必須參加科學展覽會。"
+  },
+  {
+    "s": "Jill decided to {blank} to learning to make necklaces after trying it for the first time.",
+    "blank": "commit",
+    "base": "commit",
+    "zh": "吉兒在第一次嘗試後，決定投入學習製作項鍊。"
+  },
+  {
+    "s": "Nina has a large collection of {blank} at home.",
+    "blank": "jewelry",
+    "base": "jewelry",
+    "zh": "妮娜家裡有大量的珠寶收藏。"
+  },
+  {
+    "s": "The artist showed us a new painting {blank}.",
+    "blank": "technique",
+    "base": "technique",
+    "zh": "這位藝術家向我們展示了一種新的繪畫技巧。"
+  },
+  {
+    "s": "The DIY cafe near my home offers 20 different craft classes, led by 10 {blank}.",
+    "blank": "instructors",
+    "base": "instructor",
+    "zh": "我家附近的手作咖啡廳提供二十種不同的工藝課程，由十位講師授課。"
+  },
+  {
+    "s": "His {blank} about elephants led him to buy books about them.",
+    "blank": "curiosity",
+    "base": "curiosity",
+    "zh": "他對大象的好奇心促使他買了關於大象的書。"
+  },
+  {
+    "s": "She accepted his {blank} to meet for coffee at a local cafe.",
+    "blank": "invitation",
+    "base": "invitation",
+    "zh": "她接受了他的邀請，約在當地的咖啡館見面喝咖啡。"
+  },
+  {
+    "s": "She {blank} at the delicious-looking cakes.",
+    "blank": "gazed",
+    "base": "gaze",
+    "zh": "她凝視著那些看起來很美味的蛋糕。"
+  },
+  {
+    "s": "His repeated phone calls were {blank}.",
+    "blank": "provoking",
+    "base": "provoking",
+    "zh": "他一再打來的電話真令人惱怒。"
+  },
+  {
+    "s": "Reading this book is a {blank} use of your time.",
+    "blank": "worthwhile",
+    "base": "worthwhile",
+    "zh": "讀這本書非常值得你花時間。"
+  },
+  {
+    "s": "He {blank} to the station so as not to miss the train.",
+    "blank": "hastened",
+    "base": "hasten",
+    "zh": "他趕緊前往車站，以免錯過火車。"
+  },
+  {
+    "s": "Julia {blank} up the stairs and into her bedroom.",
+    "blank": "bounded",
+    "base": "bound",
+    "zh": "茱莉亞跳上樓梯跑進她的臥室。"
+  },
+  {
+    "s": "He {blank} the driver to hurry.",
+    "blank": "urged",
+    "base": "urge",
+    "zh": "他催促司機開快一點。"
+  },
+  {
+    "s": "We had a {blank} meal at the dinner party last night!",
+    "blank": "splendid",
+    "base": "splendid",
+    "zh": "我們昨晚在晚宴上吃了一頓極佳的餐點！"
+  },
+  {
+    "s": "Several {blank} people gave money to support them.",
+    "blank": "prosperous",
+    "base": "prosperous",
+    "zh": "幾位富裕的人士捐款支持他們。"
+  },
+  {
+    "s": "These training materials for doctors are meant to {blank} what it's like to treat real patients.",
+    "blank": "simulate",
+    "base": "simulate",
+    "zh": "這些給醫生的訓練教材旨在模擬治療真實病人的情況。"
+  },
+  {
+    "s": "I found a {blank} between two official documents, so I need to figure out which one is correct.",
+    "blank": "contradiction",
+    "base": "contradiction",
+    "zh": "我在兩份官方文件之間發現了一處矛盾，所以我需要弄清楚哪一份才是對的。"
+  },
+  {
+    "s": "Many teams are trying to {blank} this star basketball player.",
+    "blank": "recruit",
+    "base": "recruit",
+    "zh": "許多球隊都試圖網羅這位明星籃球員。"
+  },
+  {
+    "s": "It's possible to become {blank} to some poisons by taking small amounts of them and gradually increasing the amount.",
+    "blank": "immune",
+    "base": "immune",
+    "zh": "透過攝取少量毒物並逐漸增加劑量，是有可能對某些毒物產生免疫的。"
+  },
+  {
+    "s": "He provided information to the media but did not {blank} to have his name used in their reports.",
+    "blank": "consent",
+    "base": "consent",
+    "zh": "他向媒體提供了資訊，但不同意在報導中使用他的名字。"
+  },
+  {
+    "s": "The {blank} was in space for 90 days.",
+    "blank": "spacecraft",
+    "base": "spacecraft",
+    "zh": "這艘太空船在太空中待了九十天。"
+  },
+  {
+    "s": "The bird's red feathers stood out in the {blank} of the falling snow.",
+    "blank": "midst",
+    "base": "midst",
+    "zh": "在飄落的雪花當中，那隻鳥的紅色羽毛顯得格外醒目。"
+  },
+  {
+    "s": "This part may be small, but it is {blank} for the machine's function.",
+    "blank": "indispensable",
+    "base": "indispensable",
+    "zh": "這個零件雖然小，但對機器的運作卻是不可或缺的。"
+  },
+  {
+    "s": "Enter your answer with a quick {blank} on the screen.",
+    "blank": "tap",
+    "base": "tap",
+    "zh": "在螢幕上輕觸一下即可輸入你的答案。"
+  },
+  {
+    "s": "{blank} his sister, Jacob enjoys math.",
+    "blank": "Unlike",
+    "base": "unlike",
+    "zh": "與他姊姊不同，雅各喜歡數學。"
+  },
+  {
+    "s": "Scientists use {blank} to figure out the results of the experiment.",
+    "blank": "formulas",
+    "base": "formula",
+    "zh": "科學家使用公式來計算實驗的結果。"
+  },
+  {
+    "s": "The actor {blank} a famous historical figure in the film.",
+    "blank": "portrays",
+    "base": "portray",
+    "zh": "這位演員在電影中扮演一位著名的歷史人物。"
+  },
+  {
+    "s": "It can be difficult to {blank} to a new environment.",
+    "blank": "adapt",
+    "base": "adapt",
+    "zh": "要適應一個新環境可能會很困難。"
+  },
+  {
+    "s": "The {blank} of hard work and patience led to her success.",
+    "blank": "combination",
+    "base": "combination",
+    "zh": "努力與耐心的結合造就了她的成功。"
+  },
+  {
+    "s": "The students held a party to say {blank} to their favorite teacher.",
+    "blank": "farewell",
+    "base": "farewell",
+    "zh": "學生們舉辦了一場派對向他們最喜歡的老師告別。"
+  },
+  {
+    "s": "As the day {blank}, the storm grew more powerful.",
+    "blank": "unfolded",
+    "base": "unfold",
+    "zh": "隨著時間推移，這場暴風雨變得越來越強大。"
+  },
+  {
+    "s": "The beauty of the area {blank} almost every visitor.",
+    "blank": "awes",
+    "base": "awe",
+    "zh": "這個地區的美景幾乎讓每位遊客都驚嘆不已。"
+  },
+  {
+    "s": "After the {blank} the war brought, everyone was relieved there was finally peace.",
+    "blank": "hardships",
+    "base": "hardship",
+    "zh": "經歷戰爭帶來的艱苦之後，大家對於終於迎來和平都鬆了一口氣。"
+  },
+  {
+    "s": "The team had to {blank} to fix the problem before the customer arrived.",
+    "blank": "scramble",
+    "base": "scramble",
+    "zh": "團隊必須在客戶抵達前倉促搶修這個問題。"
+  },
+  {
+    "s": "The politician experienced many {blank} when he was in office.",
+    "blank": "triumphs",
+    "base": "triumph",
+    "zh": "這位政治人物在任內經歷了許多勝利。"
+  }
+];
+WORDS_BY_UNIT["15-ext"] = [
+  [
+    "curious",
+    "好奇的"
+  ],
+  [
+    "choir",
+    "合唱團"
+  ],
+  [
+    "end",
+    "末端"
+  ],
+  [
+    "unlimited",
+    "無限制的"
+  ],
+  [
+    "boundless",
+    "無邊際的"
+  ],
+  [
+    "infinite",
+    "無限的"
+  ],
+  [
+    "limitless",
+    "無限制的"
+  ],
+  [
+    "count",
+    "計算"
+  ],
+  [
+    "countable",
+    "可數的"
+  ],
+  [
+    "innumerable",
+    "數不清的"
+  ],
+  [
+    "numerous",
+    "眾多的"
+  ],
+  [
+    "restlessly",
+    "不安地；不停地"
+  ],
+  [
+    "edgy",
+    "坐立不安的，急躁的"
+  ],
+  [
+    "hopelessly",
+    "絕望地"
+  ],
+  [
+    "desperate",
+    "絕望的"
+  ],
+  [
+    "unpromising",
+    "沒希望的"
+  ],
+  [
+    "confession",
+    "坦白"
+  ],
+  [
+    "innocent",
+    "無罪的，清白的"
+  ],
+  [
+    "guilt",
+    "犯罪"
+  ],
+  [
+    "passage",
+    "一段（文字）"
+  ],
+  [
+    "witty",
+    "機智的"
+  ],
+  [
+    "correct",
+    "改正"
+  ],
+  [
+    "modify",
+    "修改"
+  ],
+  [
+    "amend",
+    "修正"
+  ],
+  [
+    "correction",
+    "改正"
+  ],
+  [
+    "modification",
+    "修改"
+  ],
+  [
+    "amendment",
+    "修正"
+  ],
+  [
+    "gravestone",
+    "墓碑"
+  ],
+  [
+    "graveyard",
+    "墓地"
+  ],
+  [
+    "repeat",
+    "重複"
+  ],
+  [
+    "triumphant",
+    "勝利的"
+  ],
+  [
+    "triumphantly",
+    "成功地"
+  ],
+  [
+    "victory",
+    "勝利，成功"
+  ],
+  [
+    "mutually",
+    "互相地"
+  ],
+  [
+    "reciprocal",
+    "互相的"
+  ],
+  [
+    "invent",
+    "發明；捏造"
+  ],
+  [
+    "inventor",
+    "發明者，發明家"
+  ],
+  [
+    "adaptation",
+    "適應"
+  ],
+  [
+    "adoption",
+    "採用，收養"
+  ],
+  [
+    "adopted",
+    "被領養的"
+  ],
+  [
+    "adoptive",
+    "領養的"
+  ],
+  [
+    "accept",
+    "接受"
+  ],
+  [
+    "correspondent",
+    "報社/通訊社特派員"
+  ],
+  [
+    "correspondence",
+    "相符；書信"
+  ],
+  [
+    "scarce",
+    "稀少的"
+  ],
+  [
+    "hardly",
+    "幾乎不"
+  ],
+  [
+    "barely",
+    "幾乎不"
+  ],
+  [
+    "divorcee",
+    "離婚者"
+  ],
+  [
+    "rewarding",
+    "有報酬的；值得的"
+  ],
+  [
+    "emperor",
+    "皇帝"
+  ],
+  [
+    "stare",
+    "凝視"
+  ],
+  [
+    "aggression",
+    "侵略"
+  ],
+  [
+    "belligerent",
+    "好鬥的"
+  ],
+  [
+    "hate",
+    "仇恨"
+  ],
+  [
+    "hateful",
+    "可恨的，充滿恨意的"
+  ],
+  [
+    "carry",
+    "攜帶"
+  ],
+  [
+    "carriage",
+    "四輪馬車"
+  ],
+  [
+    "convenient",
+    "方便的"
+  ],
+  [
+    "inconvenience",
+    "不便"
+  ],
+  [
+    "about",
+    "關於"
+  ],
+  [
+    "regarding",
+    "關於"
+  ]
+];
+KK_BY_UNIT["15-ext"] = {
+  "curious": "[ˈkjʊrɪəs]",
+  "choir": "[kwaɪr]",
+  "end": "[ɛnd]",
+  "unlimited": "[ʌnˈlɪmɪtɪd]",
+  "boundless": "[ˈbaʊndlɪs]",
+  "infinite": "[ˈɪnfənɪt]",
+  "limitless": "[ˈlɪmɪtlɪs]",
+  "count": "[kaʊnt]",
+  "countable": "[ˈkaʊntəbl]",
+  "innumerable": "[ɪˈn(j)umərəbl]",
+  "numerous": "[ˈn(j)umərəs]",
+  "restlessly": "[ˈrɛstlɪslɪ]",
+  "edgy": "[ˈɛdʒɪ]",
+  "hopelessly": "[ˈhoplɪslɪ]",
+  "desperate": "[ˈdɛspərət]",
+  "unpromising": "[ʌnˈprɑmɪsɪŋ]",
+  "confession": "[kənˈfɛʃən]",
+  "innocent": "[ˈɪnəsnt]",
+  "guilt": "[ɡɪlt]",
+  "passage": "[ˈpæsɪdʒ]",
+  "witty": "[ˈwɪtɪ]",
+  "correct": "[kəˈrɛkt]",
+  "modify": "[ˈmɑdəˌfaɪ]",
+  "amend": "[əˈmɛnd]",
+  "correction": "[kəˈrɛkʃən]",
+  "modification": "[ˌmɑdəfəˈkeʃən]",
+  "amendment": "[əˈmɛndmənt]",
+  "gravestone": "[ˈɡrevˌston]",
+  "graveyard": "[ˈɡrevˌjɑrd]",
+  "repeat": "[rɪˈpit]",
+  "triumphant": "[traɪˈʌmfənt]",
+  "triumphantly": "[traɪˈʌmfəntlɪ]",
+  "victory": "[ˈvɪktərɪ]",
+  "mutually": "[ˈmjutʃʊəlɪ]",
+  "reciprocal": "[rɪˈsɪprəkl]",
+  "invent": "[ɪnˈvɛnt]",
+  "inventor": "[ɪnˈvɛntɚ]",
+  "adaptation": "[ˌædæpˈteʃən]",
+  "adoption": "[əˈdɑpʃən]",
+  "adopted": "[əˈdɑptɪd]",
+  "adoptive": "[əˈdɑptɪv]",
+  "accept": "[əkˈsɛpt]",
+  "correspondent": "[ˌkɔrəˈspɑndənt]",
+  "correspondence": "[ˌkɔrəˈspɑndəns]",
+  "scarce": "[skɛrs]",
+  "hardly": "[ˈhɑrdlɪ]",
+  "barely": "[ˈbɛrlɪ]",
+  "divorcee": "[dɪˌvorˈsi]",
+  "rewarding": "[rɪˈwɔrdɪŋ]",
+  "emperor": "[ˈɛmpərɚ]",
+  "stare": "[stɛr]",
+  "aggression": "[əˈɡrɛʃən]",
+  "belligerent": "[bəˈlɪdʒərənt]",
+  "hate": "[het]",
+  "hateful": "[ˈhetfəl]",
+  "carry": "[ˈkærɪ]",
+  "carriage": "[ˈkærɪdʒ]",
+  "convenient": "[kənˈvinjənt]",
+  "inconvenience": "[ˌɪnkənˈvinjəns]",
+  "about": "[əˈbaʊt]",
+  "regarding": "[rɪˈɡɑrdɪŋ]"
+};
+WORDS_BY_UNIT["16-ext"] = [
+  [
+    "cupboard",
+    "碗櫥"
+  ],
+  [
+    "wardrobe",
+    "衣櫃"
+  ],
+  [
+    "function",
+    "功能；產生功能"
+  ],
+  [
+    "classified",
+    "分類的"
+  ],
+  [
+    "categorize",
+    "分類"
+  ],
+  [
+    "categorization",
+    "分類"
+  ],
+  [
+    "crash",
+    "墜毀"
+  ],
+  [
+    "conflict",
+    "衝突"
+  ],
+  [
+    "promise",
+    "答應；承諾；前途"
+  ],
+  [
+    "hopeful",
+    "有希望的"
+  ],
+  [
+    "thrive",
+    "繁榮"
+  ],
+  [
+    "artifact",
+    "手工藝品"
+  ],
+  [
+    "man-made",
+    "人造的"
+  ],
+  [
+    "natural",
+    "天然的"
+  ],
+  [
+    "talent",
+    "天分"
+  ],
+  [
+    "violence",
+    "暴力"
+  ],
+  [
+    "conduct",
+    "進行；行為"
+  ],
+  [
+    "semiconductor",
+    "半導體"
+  ],
+  [
+    "assurance",
+    "保證"
+  ],
+  [
+    "warranty",
+    "保證書"
+  ],
+  [
+    "fate",
+    "命運"
+  ],
+  [
+    "fatally",
+    "致命地"
+  ],
+  [
+    "fatality",
+    "死亡者"
+  ],
+  [
+    "deadly",
+    "致命的"
+  ],
+  [
+    "lethal",
+    "致命的"
+  ],
+  [
+    "acquaint",
+    "使熟悉；使認識"
+  ],
+  [
+    "penalize",
+    "懲罰"
+  ],
+  [
+    "punishment",
+    "處罰"
+  ],
+  [
+    "attack",
+    "攻擊"
+  ],
+  [
+    "assault",
+    "攻擊"
+  ],
+  [
+    "intimacy",
+    "親密，親近"
+  ],
+  [
+    "intimately",
+    "親暱地；詳細地"
+  ],
+  [
+    "imitate",
+    "模仿"
+  ],
+  [
+    "flexibility",
+    "彈性"
+  ],
+  [
+    "inflexible",
+    "無彈性的；不可彎曲的"
+  ],
+  [
+    "serious",
+    "認真的"
+  ],
+  [
+    "sincere",
+    "真誠的"
+  ],
+  [
+    "magnet",
+    "磁鐵"
+  ],
+  [
+    "magnify",
+    "放大"
+  ],
+  [
+    "attractive",
+    "迷人的"
+  ],
+  [
+    "charming",
+    "迷人的"
+  ],
+  [
+    "charismatic",
+    "有魅力的"
+  ],
+  [
+    "chemical",
+    "化學的；化學藥品"
+  ],
+  [
+    "chemist",
+    "化學家"
+  ],
+  [
+    "decorate",
+    "裝飾"
+  ],
+  [
+    "refuse",
+    "拒絕"
+  ],
+  [
+    "bless",
+    "祝福；保佑"
+  ],
+  [
+    "imagine",
+    "想像"
+  ],
+  [
+    "image",
+    "形象；意象"
+  ],
+  [
+    "imagination",
+    "想像力"
+  ],
+  [
+    "fictional",
+    "虛構的"
+  ],
+  [
+    "real",
+    "真實的"
+  ],
+  [
+    "creative",
+    "有創造力的"
+  ],
+  [
+    "innovative",
+    "有創意的"
+  ],
+  [
+    "unimaginable",
+    "難以想像的"
+  ],
+  [
+    "cowardly",
+    "懦弱的"
+  ],
+  [
+    "cowardice",
+    "膽小，懦弱"
+  ],
+  [
+    "puzzle",
+    "謎，難題；使困惑"
+  ],
+  [
+    "suspiciously",
+    "可疑地，鬼鬼祟祟地"
+  ],
+  [
+    "criticism",
+    "批評"
+  ],
+  [
+    "disable",
+    "使失去能力"
+  ],
+  [
+    "ability",
+    "能力"
+  ],
+  [
+    "engineer",
+    "工程師"
+  ]
+];
+KK_BY_UNIT["16-ext"] = {
+  "cupboard": "[ˈkʌbɚd]",
+  "wardrobe": "[ˈwɔrˌdrob]",
+  "function": "[ˈfʌŋkʃən]",
+  "classified": "[ˈklæsəˌfaɪd]",
+  "categorize": "[ˈkætəɡəˌraɪz]",
+  "categorization": "[ˌkætəɡəraɪˈzeʃən]",
+  "crash": "[kræʃ]",
+  "conflict": "[ˈkɑnflɪkt]",
+  "promise": "[ˈprɑmɪs]",
+  "hopeful": "[ˈhopfəl]",
+  "thrive": "[θraɪv]",
+  "artifact": "[ˈɑrtɪˌfækt]",
+  "man-made": "[ˌmænˈmed]",
+  "natural": "[ˈnætʃərəl]",
+  "talent": "[ˈtælənt]",
+  "violence": "[ˈvaɪələns]",
+  "conduct": "[kənˈdʌkt]",
+  "semiconductor": "[ˌsɛmɪkənˈdʌktɚ]",
+  "assurance": "[əˈʃʊrəns]",
+  "warranty": "[ˈwɔrəntɪ]",
+  "fate": "[fet]",
+  "fatally": "[ˈfetlɪ]",
+  "fatality": "[fəˈtælətɪ]",
+  "deadly": "[ˈdɛdlɪ]",
+  "lethal": "[ˈliθəl]",
+  "acquaint": "[əˈkwent]",
+  "penalize": "[ˈpinlˌaɪz]",
+  "punishment": "[ˈpʌnɪʃmənt]",
+  "attack": "[əˈtæk]",
+  "assault": "[əˈsɔlt]",
+  "intimacy": "[ˈɪntəməsɪ]",
+  "intimately": "[ˈɪntəmɪtlɪ]",
+  "imitate": "[ˈɪməˌtet]",
+  "flexibility": "[ˌflɛksəˈbɪlətɪ]",
+  "inflexible": "[ɪnˈflɛksəbl]",
+  "serious": "[ˈsɪrɪəs]",
+  "sincere": "[sɪnˈsɪr]",
+  "magnet": "[ˈmæɡnɪt]",
+  "magnify": "[ˈmæɡnəˌfaɪ]",
+  "attractive": "[əˈtræktɪv]",
+  "charming": "[ˈtʃɑrmɪŋ]",
+  "charismatic": "[ˌkærɪzˈmætɪk]",
+  "chemical": "[ˈkɛmɪkl]",
+  "chemist": "[ˈkɛmɪst]",
+  "decorate": "[ˈdɛkəˌret]",
+  "refuse": "[rɪˈfjuz]",
+  "bless": "[blɛs]",
+  "imagine": "[ɪˈmædʒɪn]",
+  "image": "[ˈɪmɪdʒ]",
+  "imagination": "[ɪˌmædʒəˈneʃən]",
+  "fictional": "[ˈfɪkʃənl]",
+  "real": "[ˈrɪəl]",
+  "creative": "[krɪˈetɪv]",
+  "innovative": "[ˈɪnəˌvetɪv]",
+  "unimaginable": "[ˌʌnɪˈmædʒɪnəbl]",
+  "cowardly": "[ˈkaʊɚdlɪ]",
+  "cowardice": "[ˈkaʊɚdɪs]",
+  "puzzle": "[ˈpʌzl]",
+  "suspiciously": "[səˈspɪʃəslɪ]",
+  "criticism": "[ˈkrɪtəˌsɪzəm]",
+  "disable": "[dɪsˈebl]",
+  "ability": "[əˈbɪlətɪ]",
+  "engineer": "[ˌɛndʒəˈnɪr]"
+};
+WORDS_BY_UNIT["17-ext"] = [
+  [
+    "element",
+    "元素；要素，成分"
+  ],
+  [
+    "basic",
+    "基本的"
+  ],
+  [
+    "fundamental",
+    "基礎的"
+  ],
+  [
+    "circle",
+    "圓，圓圈；環繞"
+  ],
+  [
+    "flyer",
+    "傳單"
+  ],
+  [
+    "spread",
+    "傳播"
+  ],
+  [
+    "flow",
+    "流動"
+  ],
+  [
+    "reluctantly",
+    "不情願地"
+  ],
+  [
+    "unwilling",
+    "不願意的"
+  ],
+  [
+    "famous",
+    "出名的"
+  ],
+  [
+    "marginal",
+    "頁邊的；邊緣的"
+  ],
+  [
+    "edge",
+    "邊緣"
+  ],
+  [
+    "brim",
+    "邊緣"
+  ],
+  [
+    "gentle",
+    "溫柔的"
+  ],
+  [
+    "energetic",
+    "充滿精力的"
+  ],
+  [
+    "popular",
+    "受歡迎的；大眾的"
+  ],
+  [
+    "popularize",
+    "使流行，使大眾化"
+  ],
+  [
+    "reputation",
+    "名聲"
+  ],
+  [
+    "pronounce",
+    "發出…的聲音；發音"
+  ],
+  [
+    "professional",
+    "專業人士；專業的"
+  ],
+  [
+    "portrait",
+    "肖像，畫像"
+  ],
+  [
+    "depict",
+    "描述"
+  ],
+  [
+    "describe",
+    "描述"
+  ],
+  [
+    "notice",
+    "公告"
+  ],
+  [
+    "instinctive",
+    "本能的；直覺的"
+  ],
+  [
+    "memoir",
+    "傳記；回憶錄，自傳"
+  ],
+  [
+    "monument",
+    "紀念碑；紀念館"
+  ],
+  [
+    "memory",
+    "記憶；回憶"
+  ],
+  [
+    "unforgettable",
+    "難忘的"
+  ],
+  [
+    "explode",
+    "炸掉；爆炸"
+  ],
+  [
+    "dynamite",
+    "炸藥"
+  ],
+  [
+    "dampness",
+    "潮溼，溼氣"
+  ],
+  [
+    "dampen",
+    "弄溼"
+  ],
+  [
+    "moist",
+    "潮溼的"
+  ],
+  [
+    "humid",
+    "潮溼的"
+  ],
+  [
+    "dry",
+    "乾的；使乾燥"
+  ],
+  [
+    "outrage",
+    "憤慨；令人憤慨的事"
+  ],
+  [
+    "fury",
+    "震怒"
+  ],
+  [
+    "upset",
+    "使難過"
+  ],
+  [
+    "depressing",
+    "令人沮喪的"
+  ],
+  [
+    "discouraging",
+    "令人灰心的"
+  ],
+  [
+    "depressed",
+    "沮喪的"
+  ],
+  [
+    "discouraged",
+    "灰心的"
+  ],
+  [
+    "cruel",
+    "殘酷的，無情的"
+  ],
+  [
+    "unkindness",
+    "不仁慈"
+  ],
+  [
+    "withdraw",
+    "撤退"
+  ],
+  [
+    "save",
+    "拯救"
+  ],
+  [
+    "global",
+    "全球的"
+  ],
+  [
+    "profit",
+    "利潤；獲利"
+  ],
+  [
+    "profitably",
+    "有利地；有益地"
+  ],
+  [
+    "lucrative",
+    "有利可圖的"
+  ],
+  [
+    "flourish",
+    "茂盛"
+  ],
+  [
+    "thriving",
+    "興盛的"
+  ],
+  [
+    "flourishing",
+    "茂盛的"
+  ],
+  [
+    "affluence",
+    "富裕"
+  ],
+  [
+    "poverty",
+    "貧窮"
+  ],
+  [
+    "baby",
+    "嬰兒，小寶寶"
+  ]
+];
+KK_BY_UNIT["17-ext"] = {
+  "element": "[ˈɛləmənt]",
+  "basic": "[ˈbesɪk]",
+  "fundamental": "[ˌfʌndəˈmɛntl]",
+  "circle": "[ˈsɝkl]",
+  "flyer": "[ˈflaɪɚ]",
+  "spread": "[sprɛd]",
+  "flow": "[flo]",
+  "reluctantly": "[rɪˈlʌktəntlɪ]",
+  "unwilling": "[ʌnˈwɪlɪŋ]",
+  "famous": "[ˈfeməs]",
+  "marginal": "[ˈmɑrdʒənl]",
+  "edge": "[ɛdʒ]",
+  "brim": "[brɪm]",
+  "gentle": "[ˈdʒɛntl]",
+  "energetic": "[ˌɛnɚˈdʒɛtɪk]",
+  "popular": "[ˈpɑpjəlɚ]",
+  "popularize": "[ˈpɑpjələˌraɪz]",
+  "reputation": "[ˌrɛpjəˈteʃən]",
+  "pronounce": "[prəˈnaʊns]",
+  "professional": "[prəˈfɛʃənl]",
+  "portrait": "[ˈportrɪt]",
+  "depict": "[dɪˈpɪkt]",
+  "describe": "[dɪˈskraɪb]",
+  "notice": "[ˈnotɪs]",
+  "instinctive": "[ɪnˈstɪŋktɪv]",
+  "memoir": "[ˈmɛmwɑr]",
+  "monument": "[ˈmɑnjəmənt]",
+  "memory": "[ˈmɛmərɪ]",
+  "unforgettable": "[ˌʌnfɚˈɡɛtəbl]",
+  "explode": "[ɪkˈsplod]",
+  "dynamite": "[ˈdaɪnəˌmaɪt]",
+  "dampness": "[ˈdæmpnəs]",
+  "dampen": "[ˈdæmpən]",
+  "moist": "[mɔɪst]",
+  "humid": "[ˈhjumɪd]",
+  "dry": "[draɪ]",
+  "outrage": "[ˈaʊtˌredʒ]",
+  "fury": "[ˈfjʊrɪ]",
+  "upset": "[ʌpˈsɛt]",
+  "depressing": "[dɪˈprɛsɪŋ]",
+  "discouraging": "[dɪsˈkɝɪdʒɪŋ]",
+  "depressed": "[dɪˈprɛst]",
+  "discouraged": "[dɪsˈkɝɪdʒd]",
+  "cruel": "[ˈkruəl]",
+  "unkindness": "[ʌnˈkaɪndnəs]",
+  "withdraw": "[wɪθˈdrɔ]",
+  "save": "[sev]",
+  "global": "[ˈɡlobl]",
+  "profit": "[ˈprɑfɪt]",
+  "profitably": "[ˈprɑfɪtəblɪ]",
+  "lucrative": "[ˈlukrətɪv]",
+  "flourish": "[ˈflɝɪʃ]",
+  "thriving": "[ˈθraɪvɪŋ]",
+  "flourishing": "[ˈflɝɪʃɪŋ]",
+  "affluence": "[ˈæflʊəns]",
+  "poverty": "[ˈpɑvɚtɪ]",
+  "baby": "[ˈbebɪ]"
+};
+// === AUTO-ADDED UNITS END ===
+
 // 相容舊版：全部合併（供未選範圍時使用）
 const WORDS = Object.values(WORDS_BY_UNIT).flat();
 const SENTENCES = Object.values(SENTENCES_BY_UNIT).flat();

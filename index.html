@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>英文單字小考 — Level 4 Unit 07</title>
+<title>英文單字小考｜Level 4 &amp; 空中英語</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { height: auto; min-height: 100%; }
   body {
     font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 60%, #fdf4ff 100%);
+    background: linear-gradient(160deg, #e0f2fe 0%, #eef2ff 55%, #fdf4ff 100%);
     color: #1e293b;
     display: flex; justify-content: center; align-items: flex-start;
     min-height: 100vh; min-height: 100dvh; padding: 16px;
@@ -18,60 +18,100 @@
     overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
   .app {
-    width: 100%; max-width: 680px;
+    width: 100%; max-width: 700px;
     background: #ffffff; border-radius: 28px;
-    box-shadow: 0 20px 60px rgba(51,65,85,.18);
-    padding: 28px 24px 32px;
-    margin: 16px auto; flex-shrink: 0;
+    box-shadow: 0 20px 60px rgba(51,65,85,.15);
+    padding: 26px 22px 30px;
+    margin: 12px auto; flex-shrink: 0;
   }
-  h1 { font-size: 1.6rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
-  .subtitle { text-align: center; color: #64748b; font-size: .95rem; margin-bottom: 20px; }
+  h1 { font-size: 1.65rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
+  .subtitle { text-align: center; color: #64748b; font-size: .92rem; margin-bottom: 18px; line-height: 1.45; }
   .screen { display: none; }
-  .screen.active { display: block; }
+  .screen.active { display: block; animation: fadeIn .22s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* 遊戲入口橫幅 */
+  .hero-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    text-decoration: none; margin: 0 0 20px; padding: 16px 20px; border-radius: 20px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    color: #fff; box-shadow: 0 10px 24px rgba(239,68,68,.28);
+    transition: transform .15s;
+  }
+  .hero-banner:active { transform: scale(.98); }
+  .hero-banner .hb-title { font-size: 1.2rem; font-weight: 900; }
+  .hero-banner .hb-desc { font-size: .84rem; font-weight: 600; opacity: .94; margin-top: 3px; }
+  .hero-banner .hb-badge {
+    background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.45);
+    padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800; white-space: nowrap;
+  }
 
   /* 首頁 */
-  .mode-group { margin-bottom: 22px; }
-  .mode-label { font-weight: 700; color: #475569; margin-bottom: 10px; font-size: 1rem; }
-  .mode-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .mode-group { margin-bottom: 20px; }
+  .mode-label { font-weight: 800; color: #334155; margin-bottom: 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
   .mode-btn {
-    display: flex; align-items: center; gap: 14px;
-    width: 100%; padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 14px 16px;
     border: 2px solid #e2e8f0; border-radius: 16px; background: #f8fafc;
-    font-size: 1.05rem; font-weight: 700; color: #1e293b; cursor: pointer;
+    font-size: 1rem; font-weight: 700; color: #1e293b; cursor: pointer;
     transition: all .15s;
   }
+  .mode-btn[data-mode="mixed"] { grid-column: 1 / -1; }
   .mode-btn:active { transform: scale(.97); }
-  .mode-btn.selected { border-color: #3b82f6; background: #eff6ff; }
-  .mode-btn .icon { font-size: 1.6rem; }
+  .mode-btn.selected { border-color: #3b82f6; background: #eff6ff; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+  .mode-btn .icon { font-size: 1.55rem; flex: none; }
   .mode-btn .txt { text-align: left; }
-  .mode-btn .desc { font-size: .82rem; color: #64748b; font-weight: 500; margin-top: 2px; }
-  .count-group { margin-bottom: 24px; }
-  .count-options { display: flex; gap: 10px; }
+  .mode-btn .desc { display: block; font-size: .78rem; color: #64748b; font-weight: 500; margin-top: 2px; }
+
+  .count-group { margin-bottom: 20px; }
+  .count-options { display: flex; gap: 8px; }
   .count-btn {
-    flex: 1; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px;
+    flex: 1; padding: 12px 6px; border: 2px solid #e2e8f0; border-radius: 12px;
     background: #f8fafc; font-size: 1rem; font-weight: 700; cursor: pointer; color: #1e293b;
   }
-  .count-btn.selected { border-color: #3b82f6; background: #eff6ff; }
+  .count-btn.selected { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+
+  .action-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+  @media (max-width: 460px) { .action-row { grid-template-columns: 1fr; } }
+  .study-btn {
+    width: 100%; padding: 17px 14px; border: 2px solid #8b5cf6; border-radius: 16px;
+    background: #f5f3ff; color: #5b21b6;
+    font-size: 1.08rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(139,92,246,.14);
+  }
+  .study-btn:active { transform: scale(.97); }
   .start-btn {
-    width: 100%; padding: 18px; border: none; border-radius: 16px;
+    width: 100%; padding: 17px 14px; border: none; border-radius: 16px;
     background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff;
-    font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    font-size: 1.15rem; font-weight: 800; cursor: pointer;
     box-shadow: 0 8px 20px rgba(59,130,246,.35);
   }
   .start-btn:active { transform: scale(.97); }
 
+  /* 快捷範圍列 */
+  .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .quick-chip {
+    padding: 7px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    background: #fff; color: #334155; font-size: .84rem; font-weight: 700; cursor: pointer;
+  }
+  .quick-chip.hot { border-color: #fdba74; background: #fff7ed; color: #c2410c; }
+  .quick-chip:active { transform: scale(.95); }
+
   /* 測驗 */
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .progress-text { font-weight: 700; color: #475569; font-size: .95rem; }
-  .score-text { font-weight: 700; color: #059669; font-size: .95rem; }
-  .bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .score-text { font-weight: 800; color: #059669; font-size: .95rem; }
+  .quit-mini { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #475569; font-weight: 700; font-size: .82rem; cursor: pointer; }
+  .bar { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
   .bar > div { height: 100%; background: linear-gradient(90deg, #3b82f6, #818cf8); width: 0%; transition: width .3s; }
   .qbox {
     text-align: center; background: #f8fafc; border: 2px solid #e2e8f0;
-    border-radius: 20px; padding: 26px 20px; margin-bottom: 18px; min-height: 140px;
+    border-radius: 20px; padding: 24px 18px; margin-bottom: 16px; min-height: 140px;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
   }
-  .qtype-tag { font-size: .8rem; color: #3b82f6; font-weight: 700; background: #dbeafe; padding: 4px 12px; border-radius: 99px; margin-bottom: 12px; }
+  .qtype-tag { font-size: .82rem; color: #3b82f6; font-weight: 700; background: #dbeafe; padding: 4px 12px; border-radius: 99px; margin-bottom: 12px; }
   .qword { font-size: 2rem; font-weight: 800; color: #0f172a; word-break: break-word; line-height: 1.4; }
   .word-img-wrap { display: none; margin-bottom: 10px; }
   .word-img-wrap.show { display: block; }
@@ -82,41 +122,41 @@
   .qword .blank { color: #3b82f6; text-decoration: underline; text-underline-offset: 6px; }
   .zh-hint { font-size: 1rem; color: #64748b; margin-top: 10px; font-weight: 600; }
   .speak-btn {
-    margin-top: 16px; width: 82px; height: 82px; border: none; border-radius: 50%;
+    margin-top: 14px; width: 78px; height: 78px; border: none; border-radius: 50%;
     background: linear-gradient(135deg, #22c55e, #10b981); color: #fff;
-    font-size: 2.2rem; cursor: pointer; box-shadow: 0 10px 24px rgba(16,185,129,.35);
+    font-size: 2.1rem; cursor: pointer; box-shadow: 0 10px 24px rgba(16,185,129,.35);
   }
   .speak-btn:active { transform: scale(.9); }
   .speak-hint { font-size: .82rem; color: #64748b; margin-top: 8px; }
 
   .hint-btn {
-    margin-top: 14px; padding: 12px 26px; border: none; border-radius: 99px;
+    margin-top: 12px; padding: 10px 24px; border: none; border-radius: 99px;
     background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff;
-    font-size: 1.05rem; font-weight: 800; cursor: pointer;
-    box-shadow: 0 8px 20px rgba(249,115,22,.3);
+    font-size: 1rem; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(249,115,22,.28);
   }
   .hint-btn:active { transform: scale(.95); }
   .hint-btn.used { background: linear-gradient(135deg, #94a3b8, #64748b); box-shadow: none; }
   .hint-box {
     margin-top: 10px; min-height: 22px; font-size: 1.05rem; font-weight: 800;
-    color: #f97316; text-align: center;
+    color: #ea580c; text-align: center;
   }
 
-  .options { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .opt {
-    width: 100%; padding: 20px; border: 2px solid #e2e8f0; border-radius: 16px;
-    background: #ffffff; font-size: 1.25rem; font-weight: 700; color: #1e293b;
+    width: 100%; padding: 18px; border: 2px solid #e2e8f0; border-radius: 16px;
+    background: #ffffff; font-size: 1.2rem; font-weight: 700; color: #1e293b;
     cursor: pointer; text-align: center; word-break: break-word;
     transition: all .15s;
   }
   .opt:active { transform: scale(.97); }
   .opt.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
   .opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
-  .opt.disabled { pointer-events: none; opacity: .6; }
+  .opt.disabled { pointer-events: none; opacity: .7; }
   .opt.chosen { background: #e0edff; border-color: #2563eb; color: #1d4ed8; box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
 
   /* 科目測驗 */
-  .subj-passage { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: .98rem; line-height: 1.6; color: #334155; }
+  .subj-passage { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: .98rem; line-height: 1.6; color: #334155; text-align: left; }
   .subj-image { margin-bottom: 10px; text-align: center; }
   .subj-image img { max-width: 100%; max-height: 240px; border-radius: 12px; border: 1px solid #e2e8f0; }
   .review-item .tag { background: #ede9fe; color: #6d28d9; font-weight: 800; font-size: .82rem; padding: 3px 8px; border-radius: 8px; margin-right: 8px; white-space: nowrap; }
@@ -125,7 +165,7 @@
   /* 打字輸入 */
   .type-wrap { display: none; margin-bottom: 14px; }
   .type-input {
-    width: 100%; padding: 18px; border: 2px solid #e2e8f0; border-radius: 16px;
+    width: 100%; padding: 16px; border: 2px solid #e2e8f0; border-radius: 16px;
     font-size: 1.4rem; font-weight: 700; text-align: center; color: #0f172a;
     outline: none; background: #ffffff;
   }
@@ -133,26 +173,47 @@
   .type-input.ok { border-color: #16a34a; background: #f0fdf4; }
   .type-input.no { border-color: #dc2626; background: #fef2f2; }
   .check-btn {
-    width: 100%; margin-top: 10px; padding: 16px; border: none; border-radius: 14px;
+    width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 14px;
     background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff;
     font-size: 1.1rem; font-weight: 800; cursor: pointer;
   }
   .check-btn:active { transform: scale(.97); }
 
-  .feedback { text-align: center; font-weight: 800; font-size: 1.05rem; margin-top: 14px; min-height: 26px; word-break: break-word; }
+  .feedback { text-align: center; font-weight: 800; font-size: 1.05rem; margin-top: 14px; min-height: 26px; word-break: break-word; line-height: 1.5; }
   .feedback.ok { color: #16a34a; }
   .feedback.no { color: #dc2626; }
   .next-btn {
     width: 100%; margin-top: 12px; padding: 16px; border: none; border-radius: 14px;
-    background: #0f172a; color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    background: #0f172a; color: #fff; font-size: 1.08rem; font-weight: 800; cursor: pointer;
     display: none;
   }
   .next-btn.pulse { animation: pulse 0.8s ease-out 2; }
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.03); }
-    100% { transform: scale(1); }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+  /* 單字卡預習 */
+  .flashcard {
+    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+    border: 2.5px solid #cbd5e1; border-radius: 24px;
+    padding: 28px 22px; min-height: 260px; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    box-shadow: 0 12px 28px rgba(15,23,42,.08);
+    transition: transform .15s, border-color .2s, background .2s;
+    user-select: none;
   }
+  .flashcard:active { transform: scale(.985); }
+  .flashcard.flipped { background: linear-gradient(160deg, #eff6ff 0%, #f5f3ff 100%); border-color: #818cf8; }
+  .fc-word { font-size: 2.3rem; font-weight: 900; color: #0f172a; word-break: break-word; }
+  .fc-kk { font-family: 'Times New Roman', serif; font-size: 1.15rem; color: #64748b; margin-top: 6px; }
+  .fc-zh { font-size: 1.65rem; font-weight: 900; color: #1d4ed8; margin-top: 12px; }
+  .fc-sent { margin-top: 16px; padding: 12px 14px; background: #fff; border-radius: 14px; border: 1.5px solid #e2e8f0; width: 100%; font-size: 1rem; line-height: 1.55; color: #334155; }
+  .fc-sent b { color: #2563eb; }
+  .fc-sent-zh { margin-top: 6px; font-size: .92rem; color: #64748b; }
+  .fc-tip { margin-top: 16px; font-size: .85rem; color: #94a3b8; font-weight: 700; }
+  .fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .fc-btn { padding: 16px; border-radius: 16px; border: none; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+  .fc-btn.again { background: #fff7ed; border: 2px solid #fdba74; color: #c2410c; }
+  .fc-btn.know { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.28); }
+  .fc-btn:active { transform: scale(.97); }
 
   /* 結果 */
   .result-score { text-align: center; padding: 20px 0 8px; }
@@ -162,7 +223,7 @@
   .review-title { font-weight: 800; margin-bottom: 10px; color: #334155; }
   .review-list { list-style: none; }
   .review-item {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px;
     padding: 10px 14px; margin-bottom: 8px;
   }
@@ -175,24 +236,25 @@
   .empty-review { color: #16a34a; font-weight: 700; text-align: center; padding: 14px; }
   .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
   .rbtn {
-    padding: 16px; border-radius: 14px; border: 2px solid #e2e8f0;
+    padding: 15px; border-radius: 14px; border: 2px solid #e2e8f0;
     background: #f8fafc; font-size: 1rem; font-weight: 700; cursor: pointer; color: #1e293b;
   }
   .rbtn.primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
   .rbtn:active { transform: scale(.97); }
-  .footer { text-align: center; color: #94a3b8; font-size: .78rem; margin-top: 18px; }
+  .footer { text-align: center; color: #94a3b8; font-size: .8rem; margin-top: 16px; }
 
   /* 姓名輸入 */
-  .name-group { margin-bottom: 24px; }
+  .name-group { margin-bottom: 18px; }
   .name-input {
     width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 14px;
     font-size: 1.1rem; font-weight: 700; text-align: center; color: #0f172a;
     outline: none; background: #ffffff;
   }
   .name-input:focus { border-color: #3b82f6; }
+  .utility-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .records-btn {
-    width: 100%; margin-top: 12px; padding: 16px; border: 2px solid #e2e8f0; border-radius: 16px;
-    background: #f8fafc; font-size: 1.05rem; font-weight: 700; cursor: pointer; color: #334155;
+    width: 100%; padding: 14px 10px; border: 2px solid #e2e8f0; border-radius: 16px;
+    background: #f8fafc; font-size: .96rem; font-weight: 700; cursor: pointer; color: #334155;
   }
   .records-btn:active { transform: scale(.97); }
 
@@ -208,7 +270,6 @@
   .records-item .rm { color: #475569; font-size: .85rem; flex: 1.6; }
   .records-item .rs { font-weight: 800; color: #059669; flex: none; }
   .records-item .rd { color: #94a3b8; font-size: .78rem; flex: none; }
-  .records-item .ro { color: #3b82f6; font-weight: 800; flex: none; }
   .records-item .rdel {
     border: none; background: #fee2e2; color: #dc2626; border-radius: 50%;
     width: 32px; height: 32px; font-size: 1rem; cursor: pointer; flex: none;
@@ -224,7 +285,6 @@
     border-radius: 16px; padding: 16px; margin-bottom: 14px;
   }
   .rd-card .rt2 { font-weight: 800; font-size: 1.1rem; color: #0f172a; }
-  .rd-card .rs2 { font-weight: 800; color: #059669; }
   .rd-card .sub { color: #64748b; font-size: .85rem; margin-top: 4px; }
   .rd-replay {
     width: 100%; margin-bottom: 14px; padding: 16px; border: none; border-radius: 14px;
@@ -249,7 +309,7 @@
   .hs-section .range-section-title { color: #1d4ed8; }
   .jh-section .range-section-title { color: #15803d; }
   .range-btn {
-    padding: 12px 4px; border: 2px solid #e2e8f0; border-radius: 12px;
+    padding: 11px 6px; border: 2px solid #e2e8f0; border-radius: 12px;
     background: #f8fafc; font-size: .92rem; font-weight: 800; cursor: pointer; color: #334155;
     text-align: center; line-height: 1.3;
   }
@@ -257,14 +317,16 @@
   .range-btn.selected { border-color: #6366f1; background: #eef2ff; color: #4338ca; }
   .range-btn:disabled { opacity: .45; pointer-events: none; }
   .range-btn.all { background: linear-gradient(135deg, #6366f1, #3b82f6); color: #fff; border-color: #6366f1; }
-  .range-btn.all.selected { background: linear-gradient(135deg, #4f46e5, #2563eb); }
-  .category-toggle { display: flex; justify-content: space-between; align-items: center; }
-  .category-toggle .arrow { transition: transform .2s; font-size: .7rem; }
+  .range-btn.all small { color: rgba(255,255,255,.85); }
+  .range-btn.all.selected { background: linear-gradient(135deg, #4f46e5, #2563eb); box-shadow: 0 0 0 3px rgba(79,70,229,.25); }
+  .category-toggle { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }
+  .category-toggle .arrow { transition: transform .2s; font-size: .75rem; margin-left: 6px; }
   .category-toggle.expanded .arrow { transform: rotate(180deg); }
-  .range-subunits { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; padding-top: 4px; }
-  .sub-btn { font-size: .82rem; padding: 10px 4px; background: #f1f5f9; }
+  .range-subunits { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding-top: 4px; }
+  .sub-btn { font-size: .82rem; padding: 10px 4px; background: #f8fafc; }
   .sub-btn.selected { background: #e0e7ff; border-color: #6366f1; color: #3730a3; }
-  .solo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .solo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .badge-new { display: inline-block; font-size: .68rem; background: #ef4444; color: #fff; padding: 1px 6px; border-radius: 99px; margin-left: 4px; vertical-align: middle; }
 
   /* QR 分享 */
   .qr-box { text-align: center; padding: 12px 0 4px; }
@@ -280,78 +342,97 @@
   <!-- 首頁 -->
   <div class="screen active" id="screen-home">
     <h1>🔤 英文單字小考</h1>
-    <div class="subtitle">高中 Level 4 Unit 05・06・07-14 424字 ＋ 11月空英 94字｜國中會考：國/英/數/社會/自然 各200題</div>
+    <div class="subtitle" id="home-subtitle">Level 4 Unit 05–17 ＋ 11・12月空中英語 ＋ 國中會考五科</div>
 
-    <a href="game.html" style="display:block;text-align:center;text-decoration:none;margin:0 0 20px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:1.2rem;font-weight:800;box-shadow:0 8px 20px rgba(239,68,68,.3)">⚔️ 遊戲模式：單字勇者<span style="display:block;font-size:.85rem;font-weight:600;opacity:.9;margin-top:2px">闖關打怪、收集裝備，邊玩邊背單字</span></a>
+    <a href="game.html" class="hero-banner">
+      <div>
+        <div class="hb-title">🐾 單字大冒險（新版好玩遊戲）</div>
+        <div class="hb-desc">閃電配對、無扣血勇者對決、養單字寵物、每日開寶箱！</div>
+      </div>
+      <span class="hb-badge">開始玩 ▶</span>
+    </a>
 
     <div class="range-group">
-      <div class="mode-label">📚 考試範圍（可複選）</div>
+      <div class="mode-label"><span>📚 考試 / 預習範圍（可複選）</span></div>
+      <div class="quick-bar">
+        <button class="quick-chip hot" type="button" id="quick-dec">🆕 12月空英</button>
+        <button class="quick-chip hot" type="button" id="quick-u1517">🆕 Unit 15–17</button>
+        <button class="quick-chip" type="button" id="quick-nov">🎙️ 11月空英</button>
+        <button class="quick-chip" type="button" id="quick-clear">🧹 清除</button>
+      </div>
       <div class="range-options" id="range-options">
-        <button class="range-btn all" data-unit="ALL">全部<small id="cnt-ALL">2020 題</small></button>
+        <button class="range-btn all" data-unit="ALL">全部範圍<small id="cnt-ALL">0 題</small></button>
         <div class="range-section hs-section">
-          <div class="range-section-title">📘 高中英文單字小考</div>
-        <div class="range-category">
-          <button class="range-btn category-toggle" data-category="HS0710">
-            Level 4 Unit 05・06・07-14 <span class="arrow">▼</span><small id="cnt-HS0710">832 題</small>
-          </button>
-          <div class="range-subunits" id="sub-HS0710" style="display:none;">
-            <button class="range-btn sub-btn" data-unit="05">第五回<small id="cnt-05">64 題</small></button>
-            <button class="range-btn sub-btn" data-unit="06">第六回<small id="cnt-06">92 題</small></button>
-            <button class="range-btn sub-btn" data-unit="07">第七回<small id="cnt-07">112 題</small></button>
-            <button class="range-btn sub-btn" data-unit="08">第八回<small id="cnt-08">90 題</small></button>
-            <button class="range-btn sub-btn" data-unit="09">第九回<small id="cnt-09">92 題</small></button>
-            <button class="range-btn sub-btn" data-unit="10">第十回<small id="cnt-10">90 題</small></button>
-            <button class="range-btn sub-btn" data-unit="11">第十一回<small id="cnt-11">92 題</small></button>
-            <button class="range-btn sub-btn" data-unit="12">第十二回<small id="cnt-12">76 題</small></button>
-            <button class="range-btn sub-btn" data-unit="13">第十三回<small id="cnt-13">64 題</small></button>
-            <button class="range-btn sub-btn" data-unit="14">第十四回<small id="cnt-14">60 題</small></button>
+          <div class="range-section-title">📘 高中英文單字</div>
+          <div class="solo-row">
+            <button class="range-btn solo-unit" data-unit="DEC1">🎙️ 12月空英① <span class="badge-new">NEW</span><small id="cnt-DEC1">0 題</small></button>
+            <button class="range-btn solo-unit" data-unit="DEC2">🎙️ 12月空英② <span class="badge-new">NEW</span><small id="cnt-DEC2">0 題</small></button>
           </div>
-        </div>
-        <div class="solo-row" style="margin-top:8px;">
-          <button class="range-btn solo-unit" data-unit="NOV1">🎙️ 11月空英①<small id="cnt-NOV1">94 題</small></button>
-          <button class="range-btn solo-unit" data-unit="NOV2">🎙️ 11月空英②<small id="cnt-NOV2">94 題</small></button>
-        </div>
+          <div class="solo-row">
+            <button class="range-btn solo-unit" data-unit="NOV1">🎙️ 11月空英①<small id="cnt-NOV1">0 題</small></button>
+            <button class="range-btn solo-unit" data-unit="NOV2">🎙️ 11月空英②<small id="cnt-NOV2">0 題</small></button>
+          </div>
+          <div class="range-category">
+            <button class="range-btn category-toggle" data-category="HS0710">
+              <span>Level 4 Unit 05–17 <span class="arrow">▼</span></span><small id="cnt-HS0710">0 題</small>
+            </button>
+            <div class="range-subunits" id="sub-HS0710" style="display:none;">
+              <button class="range-btn sub-btn" data-unit="05">第五回<small id="cnt-05">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="06">第六回<small id="cnt-06">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="07">第七回<small id="cnt-07">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="08">第八回<small id="cnt-08">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="09">第九回<small id="cnt-09">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="10">第十回<small id="cnt-10">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="11">第十一回<small id="cnt-11">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="12">第十二回<small id="cnt-12">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="13">第十三回<small id="cnt-13">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="14">第十四回<small id="cnt-14">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="15">第十五回<small id="cnt-15">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="16">第十六回<small id="cnt-16">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="17">第十七回<small id="cnt-17">0 題</small></button>
+            </div>
+          </div>
         </div>
         <div class="range-section jh-section">
           <div class="range-section-title">📝 國中會考</div>
-        <div class="range-category">
-          <button class="range-btn category-toggle" data-category="JH">
-            會考五科 <span class="arrow">▼</span><small id="cnt-JH">0 題</small>
-          </button>
-          <div class="range-subunits" id="sub-JH" style="display:none;">
-            <button class="range-btn sub-btn" data-unit="會考國文">📚 國文<small id="cnt-會考國文">0 題</small></button>
-            <button class="range-btn sub-btn" data-unit="會考英文">🇬🇧 英文<small id="cnt-會考英文">0 題</small></button>
-            <button class="range-btn sub-btn" data-unit="會考數學">➗ 數學<small id="cnt-會考數學">0 題</small></button>
-            <button class="range-btn sub-btn" data-unit="會考社會">🌏 社會<small id="cnt-會考社會">0 題</small></button>
-            <button class="range-btn sub-btn" data-unit="會考自然">🔬 自然<small id="cnt-會考自然">0 題</small></button>
+          <div class="range-category">
+            <button class="range-btn category-toggle" data-category="JH">
+              <span>會考五科 <span class="arrow">▼</span></span><small id="cnt-JH">0 題</small>
+            </button>
+            <div class="range-subunits" id="sub-JH" style="display:none;">
+              <button class="range-btn sub-btn" data-unit="會考國文">📚 國文<small id="cnt-會考國文">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="會考英文">🇬🇧 英文<small id="cnt-會考英文">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="會考數學">➗ 數學<small id="cnt-會考數學">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="會考社會">🌏 社會<small id="cnt-會考社會">0 題</small></button>
+              <button class="range-btn sub-btn" data-unit="會考自然">🔬 自然<small id="cnt-會考自然">0 題</small></button>
+            </div>
           </div>
-        </div>
         </div>
       </div>
     </div>
 
     <div class="mode-group">
-      <div class="mode-label">選擇題型（可複選）</div>
+      <div class="mode-label">選擇測驗題型（可複選）</div>
       <div class="mode-grid">
         <button class="mode-btn" data-mode="listen">
           <span class="icon">👂</span>
-          <span class="txt">聽音寫字<span class="desc">聽發音＋看中文，手寫出英文單字</span></span>
+          <span class="txt">聽音寫字<span class="desc">聽發音＋看中文，拼出英文</span></span>
         </button>
         <button class="mode-btn" data-mode="en2zh">
           <span class="icon">🇬🇧</span>
-          <span class="txt">英 → 中<span class="desc">看英文，選出正確中文意思</span></span>
+          <span class="txt">英 → 中<span class="desc">看英文與音標，選中文</span></span>
         </button>
         <button class="mode-btn" data-mode="zh2en">
           <span class="icon">⌨️</span>
-          <span class="txt">中 → 英（填空）<span class="desc">看中文，打字輸入英文單字</span></span>
+          <span class="txt">中 → 英填空<span class="desc">看中文，打出英文單字</span></span>
         </button>
         <button class="mode-btn" data-mode="sentence">
           <span class="icon">📝</span>
-          <span class="txt">句子填空<span class="desc">看例句＋翻譯，填入缺的單字</span></span>
+          <span class="txt">句子填空<span class="desc">看例句＋翻譯，填缺字</span></span>
         </button>
         <button class="mode-btn" data-mode="mixed">
           <span class="icon">🎲</span>
-          <span class="txt">混合四種題型<span class="desc">聽音＋英中＋中英＋句子，平均分配</span></span>
+          <span class="txt">混合四種題型<span class="desc">聽音＋英中＋中英＋句子平均分配</span></span>
         </button>
       </div>
     </div>
@@ -368,15 +449,55 @@
     </div>
 
     <div class="name-group">
-      <div class="mode-label">姓名（選填，用來記錄成績）</div>
+      <div class="mode-label">姓名（自動記住，錯題會加強複習）</div>
       <input class="name-input" id="name-input" placeholder="輸入姓名…"
              autocomplete="off" autocorrect="off" spellcheck="false">
     </div>
 
-    <button class="start-btn" id="start-btn">開始測驗 ▶</button>
-    <button class="records-btn" id="records-btn">📊 老師成績紀錄</button>
-    <button class="records-btn" id="qr-btn">📱 掃 QR 分享此網站</button>
-    <div class="footer">已選範圍：單字 200+103 題・句子 184+103 題・點喇叭可發音</div>
+    <div class="action-row">
+      <button class="study-btn" id="study-btn">🃏 先背單字（閃卡）</button>
+      <button class="start-btn" id="start-btn">開始測驗 ▶</button>
+    </div>
+    <div class="utility-row">
+      <button class="records-btn" id="records-btn">📊 成績紀錄</button>
+      <button class="records-btn" id="qr-btn">📱 掃 QR 分享</button>
+    </div>
+    <div class="footer">請選擇上方範圍開始複習或測驗</div>
+  </div>
+
+  <!-- 單字卡預習 -->
+  <div class="screen" id="screen-study">
+    <div class="topbar">
+      <span class="progress-text" id="fc-progress">第 1 / 10 張</span>
+      <span class="score-text" id="fc-learned">✅ 已熟記 0</span>
+      <button class="quit-mini" id="fc-home-btn">🏠 返回</button>
+    </div>
+    <div class="bar"><div id="fc-bar"></div></div>
+
+    <div id="fc-stage">
+      <div class="flashcard" id="fc-card">
+        <div class="fc-word" id="fc-word"></div>
+        <div class="fc-kk" id="fc-kk"></div>
+        <button class="speak-btn" id="fc-speak-btn" type="button" title="播放發音">🔊</button>
+        <div class="fc-zh" id="fc-zh" style="display:none;"></div>
+        <div class="fc-sent" id="fc-sent" style="display:none;"></div>
+        <div class="fc-tip" id="fc-tip">👆 點一下卡片翻面看中文與例句</div>
+      </div>
+      <div class="fc-actions">
+        <button class="fc-btn again" id="fc-again-btn" type="button">🔁 還要再背</button>
+        <button class="fc-btn know" id="fc-know-btn" type="button">✅ 我會了！</button>
+      </div>
+    </div>
+
+    <div id="fc-done" style="display:none; text-align:center; padding:24px 8px;">
+      <div style="font-size:3.5rem; margin-bottom:8px;">🎉</div>
+      <h2 style="margin-bottom:8px;">太棒了！這輪單字都背完囉！</h2>
+      <p style="color:#64748b; margin-bottom:20px;" id="fc-done-sub"></p>
+      <div class="result-btns">
+        <button class="rbtn" id="fc-restart-btn">🔁 再背一次</button>
+        <button class="rbtn primary" id="fc-to-quiz-btn">🚀 立刻測驗！</button>
+      </div>
+    </div>
   </div>
 
   <!-- 測驗 -->
@@ -384,6 +505,7 @@
     <div class="topbar">
       <span class="progress-text" id="progress-text"></span>
       <span class="score-text" id="score-text"></span>
+      <button class="quit-mini" id="quiz-quit-btn">🏠 結束</button>
     </div>
     <div class="bar"><div id="bar-fill"></div></div>
 
@@ -491,9 +613,9 @@
   </div>
 
 </div>
-<script src="data.js"></script>
-<script src="images.js"></script>
-<script src="subjects.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=3"></script>
+<script src="images.js?v=3"></script>
+<script src="subjects.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

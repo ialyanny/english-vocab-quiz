@@ -63,6 +63,9 @@
 - [x] LV4 Unit 14 30字/30句 + 延伸62字（主詞 30 為主，延伸以 20-30% 穿插，`14`/`14-ext` 雙單元，Groq 生成例句，data.js/app.js/index.html）
 - [x] 遊戲化 MVP「單字勇者」（`game.html` + `game.js`，共用 data.js）：地圖改「教材分頁 → 小範圍」：`game.js` 的 `BOOKS` 設定每本教材的小範圍（空中英語 11月第1頁/第2頁 + 整月總複習魔王；Level 4 每個 Unit + 延伸選玩），可用 from/to 切分同一份資料；國中會考暫不列入。每 8 字一關 + 魔王關（拼字/句子填空）、答錯怪物回隊伍重考、❤️/🛡️/📜/🍀/⚔️ 屬性、18 件裝備四稀有度、寶箱商店、星星/等級/連續天數，存檔 localStorage `wordhero_<名字>`（尚未雲端同步）
 - [x] 遊戲豐富化：關卡輪流 ⚔️戰鬥/🃏翻牌配對/🧩字母拼圖/🔨打地鼠/🫧泡泡射擊（`game-modes.js`，`KINDS` 依關卡序號輪替），戰鬥中每打倒 3 隻三選一技能（10 種，只在該關有效）；有發音的題目提示不給首字母（app.js `maskHint`、game 拼字/拼圖露出約 1/3 中間字母）；game.html 的 script 加 `?v=` 版本號防 iPad 快取
+- [x] 12月空中英語教室 `DEC1`（51字/51句+KK）/ `DEC2`（51字/51句+KK）＋ Level 4 Unit 15/16/17（主詞各46字/46句+KK，延伸 `15-ext`/`16-ext`/`17-ext` 各 61/63/57 字+KK）全部新增完成（`data.js` 總計 2025 字、1435 句）
+- [x] 主測驗網站修復與升級（`index.html` + `app.js`）：修 `toggleAll`/`toggleSubUnit` 狀態同步、科目題進度條、多選防連點、`buildChoices` 去重、空白送出防呆、答錯不閃退並顯示「記住了，下一題」與發音、`getWrongWordsByName` 過濾科目、`#zh-hint` 樣式重置、姓名自動記憶；新增「🃏 先背單字（閃卡）」模式與首頁快捷範圍列
+- [x] 遊戲模式大改版「單字大冒險」（`game.html` + `game.js` + `game-modes.js`）：全面解鎖自由選單元＋四種自選玩法（⚡ 閃電配對明牌連連看、⚔️ 無挫敗有感攻擊勇者對決、🃏 閃卡暖身、✍️ 拼字大師）；新增🐾 單字寵物養成進化、🎯 每日 15 字目標與寶箱、🏪 商店保底機制（完全相容 `wordhero_<名字>` 舊存檔）
 - [ ] 重建 WORD_IMAGES 配圖（目前仍對應舊清單）
 
 ## 資料夾結構
@@ -81,7 +84,7 @@
 - 考題物件為 {type, entry}（entry 為 [en,zh] 或 {s,blank,base,zh}），複習用 {type, snap}
 - 提醒用過答對得 0.5 分，en2zh 不顯示提醒
 - 聽音寫字顯示喇叭可重播，中→英填空隱藏圖片，題型支援複選（selectedModes）
-- 首頁顯示 Unit 05・06・07-14 + 11月空英 + 國中會考（JUL/SEP/高2/B1/B2/開學考資料仍在 data.js/subjects.js 未刪，恢復只需改回 `SEP_UNITS`／加回按鈕＋ getActiveUnits/ALL_UNITS/toggleAll 對應分支）
-- Unit 05/06/11/12/13/14 採雙單元：`05`/`06`/`11`/`12`/`13`/`14` 主詞 32/46/46/38/32/30 + `05-ext`/`06-ext`/`11-ext`/`12-ext`/`13-ext`/`14-ext` 延伸 57/74/53/66/81/62，考試以 4:1 加權穿插延伸（`app.js:EXT_UNITS` + `weightedPick`）
-- 空中英語單元：`JUL`（7月）、`SEP`（9月 100字/100句 + KK 音標）—兩者資料保留但首頁無按鈕；`NOV1`/`NOV2`（11月兩階段各47字/47句 + KK 音標）首頁獨立按鈕
+- 首頁顯示 Unit 05–17 + 11/12月空英 + 國中會考（JUL/SEP/高2/B1/B2/開學考資料仍在 data.js/subjects.js 未刪，恢復只需改回 `SEP_UNITS`／加回按鈕＋ getActiveUnits/ALL_UNITS/toggleAll 對應分支）
+- Unit 05/06/11–17 採雙單元：`05`/`06`/`11`–`17` 主詞 + `05-ext`/`06-ext`/`11-ext`–`17-ext` 延伸，考試以 4:1 加權穿插延伸（`app.js:EXT_UNITS` + `weightedPick`）
+- 空中英語單元：`JUL`（7月）、`SEP`（9月 100字/100句 + KK 音標）—兩者資料保留但首頁無按鈕；`NOV1`/`NOV2`（11月兩階段各47字/47句 + KK 音標）與 `DEC1`/`DEC2`（12月兩階段各51字/51句 + KK 音標）首頁獨立按鈕
 - Groq Vision 免費版 200K TPD，每張圖 ~1.9K tokens（600px壓縮），Unit 09/10 已改人工輸入繞過額度；Groq 文字模型（openai/gpt-oss-20b/120b）用於翻譯與例句生成
