@@ -300,8 +300,8 @@ const SUBJECT_QUESTIONS = {
       solution: "負數平方為正數：(−3)²=9。" },
     { type: "fill", topic: "第一冊·指數", q: "3³ = ？", answerText: "27",
       solution: "3×3×3=27。" },
-    { type: "fill", topic: "第二冊·三角比", q: "直角三角形中，直角所對的邊稱為什麼？", answerText: "斜邊",
-      solution: "直角三角形最長邊為斜邊。" }
+    { type: "fill", topic: "第二冊·三角比", q: "在直角三角形中，銳角 θ 的對邊長為 3、斜邊長為 5，則 sin θ = ？（請填小數）", answerText: "0.6",
+      solution: "sin θ = 對邊 ÷ 斜邊 = 3 ÷ 5 = 0.6。" }
   ],
   "自然": [
     // ==== 物理：泰宇版力學一全冊 ====

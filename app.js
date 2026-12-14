@@ -1,9 +1,74 @@
 "use strict";
 
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ===== 偏好設定：語速 & 作答音效 =====
+const RATE_KEY = "vocab_speech_rate";
+const SFX_KEY = "vocab_sfx_on";
+let speechRate = 0.85;
+let sfxOn = true;
+try {
+  const savedRate = parseFloat(localStorage.getItem(RATE_KEY));
+  if (savedRate === 0.72 || savedRate === 0.85) speechRate = savedRate;
+  const savedSfx = localStorage.getItem(SFX_KEY);
+  if (savedSfx !== null) sfxOn = savedSfx !== "0";
+} catch (e) {}
+
+function updatePrefUI() {
+  const rb = $("rate-toggle-btn");
+  if (rb) {
+    const slow = speechRate < 0.8;
+    rb.textContent = slow ? "🐢 慢速發音" : "🐇 正常語速";
+    rb.classList.toggle("on", slow);
+  }
+  const sb = $("sfx-toggle-btn");
+  if (sb) {
+    sb.textContent = sfxOn ? "🔔 音效開" : "🔕 音效關";
+    sb.classList.toggle("on", sfxOn);
+  }
+}
+
+$("rate-toggle-btn")?.addEventListener("click", () => {
+  speechRate = speechRate < 0.8 ? 0.85 : 0.72;
+  try { localStorage.setItem(RATE_KEY, String(speechRate)); } catch (e) {}
+  updatePrefUI();
+});
+$("sfx-toggle-btn")?.addEventListener("click", () => {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem(SFX_KEY, sfxOn ? "1" : "0"); } catch (e) {}
+  updatePrefUI();
+});
+updatePrefUI();
+
+// WebAudio 輕量音效
+let audioCtx = null;
+function playTone(notes) {
+  if (!sfxOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    let t = audioCtx.currentTime;
+    notes.forEach(([freq, dur, type]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || "triangle";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t);
+      o.stop(t + dur);
+      t += dur * 0.75;
+    });
+  } catch (e) {}
+}
+const playRightSfx = () => playTone([[587, 0.08], [880, 0.14]]);
+const playWrongSfx = () => playTone([[240, 0.12, "sine"], [180, 0.16, "sine"]]);
+
 // ===== 語音（Web Speech API，iPad 免費內建） =====
 function pickVoice() {
   const voices = speechSynthesis.getVoices();
-  return voices.find(v => v.lang && /^en[-_]US$/i.test(v.lang))
+  return voices.find(v => v.lang && /^en[-_]US$/i.test(v.lang) && /Samantha|Google|Microsoft/i.test(v.name))
+      || voices.find(v => v.lang && /^en[-_]US$/i.test(v.lang))
       || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"))
       || null;
 }
@@ -15,15 +80,26 @@ function primeSpeech() {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-function speak(text) {
-  if (!("speechSynthesis" in window)) { alert("此裝置不支援語音發音"); return; }
+function speak(text, onEnd) {
+  if (!("speechSynthesis" in window)) {
+    if (onEnd) setTimeout(onEnd, 300);
+    else alert("此裝置不支援語音發音");
+    return;
+  }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US";
-  u.rate = 0.82;
+  u.rate = speechRate;
   const v = pickVoice();
   if (v) u.voice = v;
-  setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, 60);
+  if (onEnd) {
+    let done = false;
+    const finish = () => { if (!done) { done = true; onEnd(); } };
+    u.onend = finish;
+    u.onerror = finish;
+    setTimeout(finish, Math.max(2500, String(text).length * 140));
+  }
+  setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) { if (onEnd) onEnd(); } }, 50);
 }
 if ("speechSynthesis" in window) {
   speechSynthesis.getVoices();
@@ -33,8 +109,8 @@ if ("speechSynthesis" in window) {
 // ===== 狀態 =====
 const MIX_TYPES = ["listen", "en2zh", "zh2en", "sentence"];
 const MODE_NAMES = { listen: "聽音寫字", en2zh: "英→中", zh2en: "中→英填空", sentence: "句子填空", mixed: "混合題型" };
-let selectedModes = new Set(["listen"]); // 題型可複選，至少一項
-let mode = "listen";    // 相容舊變數（單選時的首個）
+let selectedModes = new Set(["listen"]);
+let mode = "listen";
 function syncModeVar() {
   const arr = Array.from(selectedModes);
   if (arr.includes("mixed")) mode = "mixed";
@@ -67,13 +143,92 @@ let wrong = [];
 let hintLevel = 0;
 let hintUsed = false;
 let reviewMode = false;
+let weakModeLabel = "";
 let autoTimer = null;
 let lastReviewIdx = -1;
 
-const $ = id => document.getElementById(id);
-
 function fmtScore(n) {
   return Number.isInteger(n) ? n.toString() : n.toFixed(1);
+}
+
+// ===== 星號收藏（弱點本） =====
+function currentStudentKey() {
+  return ($("name-input")?.value || "").trim() || "default";
+}
+function loadStarredSet(name) {
+  const key = "vocab_stars_" + (name || currentStudentKey());
+  try { return new Set(JSON.parse(localStorage.getItem(key)) || []); }
+  catch (e) { return new Set(); }
+}
+function saveStarredSet(set, name) {
+  const key = "vocab_stars_" + (name || currentStudentKey());
+  try { localStorage.setItem(key, JSON.stringify([...set])); } catch (e) {}
+}
+function isStarred(en) {
+  if (!en) return false;
+  return loadStarredSet().has(en);
+}
+function toggleStar(en) {
+  if (!en) return false;
+  const set = loadStarredSet();
+  const nowOn = !set.has(en);
+  if (nowOn) set.add(en); else set.delete(en);
+  saveStarredSet(set);
+  updateWeakBanner();
+  return nowOn;
+}
+
+// 建立全庫單字索引 (en -> { w:[en,zh], unit })，優先取有句子或最新單元
+let WORD_LOOKUP = null;
+function getWordLookup() {
+  if (WORD_LOOKUP) return WORD_LOOKUP;
+  WORD_LOOKUP = new Map();
+  const order = ["DEC1","DEC2","NOV1","NOV2","17","16","15","14","13","12","11","10","09","08","07","06","05",
+    "17-ext","16-ext","15-ext","14-ext","13-ext","12-ext","11-ext","06-ext","05-ext","SEP","JUL","高2","B1","B2"];
+  order.forEach(u => {
+    (WORDS_BY_UNIT[u] || []).forEach(w => {
+      if (!WORD_LOOKUP.has(w[0])) WORD_LOOKUP.set(w[0], { w, unit: u });
+    });
+  });
+  Object.keys(WORDS_BY_UNIT).forEach(u => {
+    (WORDS_BY_UNIT[u] || []).forEach(w => {
+      if (!WORD_LOOKUP.has(w[0])) WORD_LOOKUP.set(w[0], { w, unit: u });
+    });
+  });
+  return WORD_LOOKUP;
+}
+
+function getWeakWordEntries() {
+  const stu = ($("name-input")?.value || "").trim();
+  const stars = loadStarredSet(stu || "default");
+  const wrongs = getWrongWordsByName(stu);
+  const lookup = getWordLookup();
+  const seen = new Set();
+  const out = [];
+  stars.forEach(en => {
+    if (lookup.has(en) && !seen.has(en)) { seen.add(en); out.push(lookup.get(en)); }
+  });
+  wrongs.forEach(w => {
+    if (!seen.has(w.base)) {
+      seen.add(w.base);
+      if (lookup.has(w.base)) out.push(lookup.get(w.base));
+      else if (w.zh) out.push({ w: [w.base, w.zh], unit: "" });
+    }
+  });
+  return out;
+}
+
+function updateWeakBanner() {
+  const btn = $("weak-quiz-btn");
+  const lbl = $("weak-quiz-label");
+  if (!btn || !lbl) return;
+  const list = getWeakWordEntries();
+  if (list.length === 0) {
+    btn.style.display = "none";
+  } else {
+    btn.style.display = "flex";
+    lbl.textContent = `🎯 弱點特訓（星號收藏＋常錯共 ${list.length} 字）`;
+  }
 }
 
 // ===== 範圍選擇 =====
@@ -82,7 +237,7 @@ const JUL_UNITS = ["JUL"];
 const G5UNITS = ["高2"];
 const SUBJECT_UNITS = ["國文","數學","自然","社會","英文"];
 const HSEXAM_UNITS = ["國文","數學","自然","社會","英文","B1","B2"];
-const JH_UNITS = ["會考國文","會考英文","會考數學","會考社會","會考自然"];
+const JH_UNITS = []; // 國中會考暫時隱藏（恢復時改回 ["會考國文","會考英文","會考數學","會考社會","會考自然"] 並取消 index.html 註解）
 const SEP_UNITS = [];
 const NOV_UNITS = ["NOV1","NOV2"];
 const DEC_UNITS = ["DEC1","DEC2"];
@@ -156,6 +311,7 @@ function updateRangeCounts() {
     }
   });
   updateFooter();
+  updateWeakBanner();
 }
 
 function updateFooter() {
@@ -166,12 +322,12 @@ function updateFooter() {
   const el = document.querySelector(".footer");
   if (el) {
     if (w === 0 && s === 0 && subj === 0) {
-      el.textContent = "請先點選上方範圍（可複選或用快捷鈕），再背單字或開始測驗";
+      el.textContent = "請先點選上方範圍（可複選或用快捷鈕）｜鍵盤支援 1~4 選答案、0 聽發音";
       return;
     }
     let txt = `已選範圍：單字 ${w} 題・句子 ${s} 題`;
     if (subj > 0) txt += `・科目 ${subj} 題`;
-    txt += `・點喇叭可發音`;
+    txt += `・支援鍵盤 1~4 作答`;
     el.textContent = txt;
   }
 }
@@ -207,7 +363,7 @@ function syncCategoryFlags() {
   if (HS0710_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("HS0710");
   else selectedUnits.delete("HS0710");
 
-  if (JH_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("JH");
+  if (JH_UNITS.length > 0 && JH_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("JH");
   else selectedUnits.delete("JH");
 
   if (ALL_UNITS.every(x => selectedUnits.has(x))) selectedUnits.add("ALL");
@@ -228,8 +384,10 @@ function toggleAll() {
     selectedUnits.add("ALL");
     selectedUnits.add("HS0710");
     HS0710_UNITS.forEach(u => selectedUnits.add(u));
-    selectedUnits.add("JH");
-    JH_UNITS.forEach(u => selectedUnits.add(u));
+    if (JH_UNITS.length > 0) {
+      selectedUnits.add("JH");
+      JH_UNITS.forEach(u => selectedUnits.add(u));
+    }
     SEP_UNITS.forEach(u => selectedUnits.add(u));
     NOV_UNITS.forEach(u => selectedUnits.add(u));
     DEC_UNITS.forEach(u => selectedUnits.add(u));
@@ -287,11 +445,11 @@ if (nameInput) {
         localStorage.setItem(NAME_KEY, v);
         if (v) localStorage.setItem("wordhero_last", v);
       } catch (e) {}
+      updateWeakBanner();
     });
   } catch (e) {}
 }
 
-// 初始預設
 setTimeout(() => {
   updateRangeUI();
   updateRangeCounts();
@@ -354,6 +512,11 @@ $("study-btn").addEventListener("click", () => {
   startStudy();
 });
 
+$("weak-quiz-btn")?.addEventListener("click", () => {
+  primeSpeech();
+  startWeakQuiz();
+});
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -362,6 +525,209 @@ function shuffle(arr) {
   }
   return a;
 }
+
+function show(id) {
+  stopWordlistAutoplay();
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// ===== 單字本 & 搜尋 & 連續播放 =====
+let wlTab = "all";
+let wlAutoTimer = null;
+let wlPlaying = false;
+let wlPlayIdx = 0;
+let wlCurrentItems = [];
+
+const UNIT_SHORT = {
+  DEC1: "12月空英①", DEC2: "12月空英②", NOV1: "11月空英①", NOV2: "11月空英②",
+  SEP: "9月空英", JUL: "7月空英", "高2": "高2小考", B1: "龍騰B1", B2: "龍騰B2"
+};
+function unitDisplay(u) {
+  if (!u) return "";
+  if (UNIT_SHORT[u]) return UNIT_SHORT[u];
+  if (u.endsWith("-ext")) return `U${u.replace("-ext", "")}延伸`;
+  return `Unit ${u}`;
+}
+
+function openWordlist() {
+  wlTab = "all";
+  document.querySelectorAll(".wl-tab").forEach(b => b.classList.toggle("on", b.dataset.wltab === "all"));
+  if ($("wl-search")) $("wl-search").value = "";
+  show("screen-wordlist");
+  renderWordlist();
+}
+
+function getWordlistBasePool() {
+  const stu = ($("name-input")?.value || "").trim();
+  const stars = loadStarredSet(stu || "default");
+  const wrongs = new Map(getWrongWordsByName(stu).map(w => [w.base, w.count]));
+
+  if (wlTab === "star") {
+    const lookup = getWordLookup();
+    return [...stars].map(en => lookup.get(en)).filter(Boolean);
+  }
+  if (wlTab === "wrong") {
+    const lookup = getWordLookup();
+    return [...wrongs.keys()].map(en => lookup.get(en)).filter(Boolean);
+  }
+  // wlTab === "all": 若首頁有選英文範圍則顯示該範圍（含延伸），否則顯示預設常用單元（不混入重複）
+  const active = getActiveUnits().filter(u => WORDS_BY_UNIT[u]);
+  if (active.length > 0) {
+    let list = [];
+    active.forEach(u => {
+      list = list.concat((WORDS_BY_UNIT[u] || []).map(w => ({ w, unit: u })));
+      if (WORDS_BY_UNIT[u + "-ext"]) {
+        list = list.concat(WORDS_BY_UNIT[u + "-ext"].map(w => ({ w, unit: u + "-ext" })));
+      }
+    });
+    return list;
+  }
+  // 未選範圍：顯示全部不重複索引
+  return [...getWordLookup().values()];
+}
+
+function renderWordlist() {
+  stopWordlistAutoplay();
+  const stu = ($("name-input")?.value || "").trim();
+  const stars = loadStarredSet(stu || "default");
+  const wrongCounts = new Map(getWrongWordsByName(stu).map(w => [w.base, w.count]));
+  $("wltab-star").textContent = `⭐ 星號收藏 (${stars.size})`;
+  $("wltab-wrong").textContent = `❌ 常錯單字 (${wrongCounts.size})`;
+
+  const q = ($("wl-search")?.value || "").trim().toLowerCase();
+  let items = getWordlistBasePool();
+  if (q) {
+    // 若有搜尋字且目前在 all 但只選了小範圍找不到時，直接跨全庫搜尋
+    let filtered = items.filter(it => it.w[0].toLowerCase().includes(q) || it.w[1].toLowerCase().includes(q));
+    if (filtered.length === 0 && wlTab === "all") {
+      filtered = [...getWordLookup().values()].filter(it => it.w[0].toLowerCase().includes(q) || it.w[1].toLowerCase().includes(q));
+    }
+    items = filtered;
+  }
+  const totalFound = items.length;
+  wlCurrentItems = items.slice(0, 250);
+  $("wl-count-text").textContent = totalFound > 250
+    ? `共找到 ${totalFound} 字（顯示前 250 字，可搜尋縮小範圍）`
+    : `共 ${totalFound} 個單字`;
+
+  const ul = $("wl-list");
+  if (wlCurrentItems.length === 0) {
+    ul.innerHTML = `<li class="empty-records">${
+      wlTab === "star" ? "還沒有加入星號收藏的單字喔！在測驗、閃卡或單字本點 ☆ 就能收藏。" :
+      wlTab === "wrong" ? "太棒了，目前沒有常錯單字紀錄！" : "找不到符合的單字。"
+    }</li>`;
+    return;
+  }
+
+  ul.innerHTML = wlCurrentItems.map((it, idx) => {
+    const [en, zh] = it.w;
+    const kk = getKK(en, it.unit);
+    const sent = findSentenceForWord(en, it.unit);
+    const starred = stars.has(en);
+    const wc = wrongCounts.get(en) || 0;
+    const sentHtml = sent
+      ? `<div class="wl-sent">${esc(sent.s).replace("{blank}", `<b>${esc(sent.blank)}</b>`)}<br><span style="color:#64748b">${esc(sent.zh)}</span></div>`
+      : "";
+    return `<li class="wl-item" id="wli-${idx}">
+      <div class="wl-head">
+        <span class="wl-en">${esc(en)}</span>
+        ${kk ? `<span class="wl-kk">${esc(kk)}</span>` : ""}
+        ${it.unit ? `<span class="wl-unit">${esc(unitDisplay(it.unit))}</span>` : ""}
+        ${wc ? `<span class="wl-unit" style="background:#fee2e2;color:#b91c1c;">錯×${wc}</span>` : ""}
+        <div class="wl-btns">
+          <button class="wl-icon-btn ${starred ? "starred" : ""}" data-star="${esc(en)}" title="星號收藏">${starred ? "⭐" : "☆"}</button>
+          <button class="wl-icon-btn" data-speak="${esc(en)}" title="聽發音">🔊</button>
+        </div>
+      </div>
+      <div class="wl-zh">${esc(zh)}</div>
+      ${sentHtml}
+    </li>`;
+  }).join("");
+}
+
+$("wl-list")?.addEventListener("click", (e) => {
+  const spk = e.target.closest("[data-speak]");
+  if (spk) {
+    stopWordlistAutoplay();
+    speak(spk.dataset.speak);
+    return;
+  }
+  const st = e.target.closest("[data-star]");
+  if (st) {
+    const en = st.dataset.star;
+    const on = toggleStar(en);
+    st.classList.toggle("starred", on);
+    st.textContent = on ? "⭐" : "☆";
+    const stu = ($("name-input")?.value || "").trim();
+    $("wltab-star").textContent = `⭐ 星號收藏 (${loadStarredSet(stu || "default").size})`;
+    if (wlTab === "star" && !on) renderWordlist();
+  }
+});
+
+document.querySelectorAll(".wl-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    wlTab = btn.dataset.wltab;
+    document.querySelectorAll(".wl-tab").forEach(b => b.classList.toggle("on", b === btn));
+    renderWordlist();
+  });
+});
+$("wl-search")?.addEventListener("input", () => renderWordlist());
+$("wordlist-btn")?.addEventListener("click", () => openWordlist());
+$("wl-home-btn")?.addEventListener("click", () => {
+  updateWeakBanner();
+  show("screen-home");
+});
+
+function stopWordlistAutoplay() {
+  wlPlaying = false;
+  clearTimeout(wlAutoTimer);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const btn = $("wl-autoplay-btn");
+  if (btn) {
+    btn.classList.remove("playing");
+    btn.textContent = "▶️ 連續聽發音";
+  }
+  document.querySelectorAll(".wl-item.active-play").forEach(el => el.classList.remove("active-play"));
+}
+
+function stepWordlistAutoplay() {
+  if (!wlPlaying || wlPlayIdx >= wlCurrentItems.length) {
+    stopWordlistAutoplay();
+    return;
+  }
+  document.querySelectorAll(".wl-item.active-play").forEach(el => el.classList.remove("active-play"));
+  const row = $("wli-" + wlPlayIdx);
+  if (row) {
+    row.classList.add("active-play");
+    row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  const en = wlCurrentItems[wlPlayIdx].w[0];
+  speak(en, () => {
+    if (!wlPlaying) return;
+    wlAutoTimer = setTimeout(() => {
+      if (!wlPlaying) return;
+      wlPlayIdx++;
+      stepWordlistAutoplay();
+    }, 900);
+  });
+}
+
+$("wl-autoplay-btn")?.addEventListener("click", () => {
+  if (wlPlaying) {
+    stopWordlistAutoplay();
+    return;
+  }
+  if (wlCurrentItems.length === 0) return;
+  primeSpeech();
+  wlPlaying = true;
+  wlPlayIdx = 0;
+  const btn = $("wl-autoplay-btn");
+  btn.classList.add("playing");
+  btn.textContent = "⏹️ 停止連播";
+  stepWordlistAutoplay();
+});
 
 // ===== 單字卡預習模式 =====
 let studyState = null;
@@ -382,25 +748,42 @@ function findSentenceForWord(en, unit) {
   return null;
 }
 
-function startStudy() {
-  const fWords = getFilteredWords();
+function startStudy(customWords) {
+  const fWords = customWords || getFilteredWords();
   if (fWords.length === 0) {
+    const weak = getWeakWordEntries();
+    if (selectedUnits.size === 0 && weak.length > 0) {
+      if (confirm(`尚未選擇單元範圍，要先用閃卡預習你的「弱點特訓（${weak.length} 字）」嗎？`)) {
+        startStudy(weak);
+        return;
+      }
+    }
     alert(selectedUnits.size === 0 ? "請先選擇要背的英文單字範圍" : "閃卡預習僅支援英文單字範圍喔！");
     return;
   }
-  const list = questionCount > 0 && questionCount < fWords.length
+  const list = (!customWords && questionCount > 0 && questionCount < fWords.length)
     ? shuffle(fWords).slice(0, questionCount)
     : fWords.slice();
   studyState = {
     queue: list,
     total: list.length,
     learned: 0,
-    flipped: false
+    flipped: false,
+    isCustom: !!customWords
   };
   $("fc-stage").style.display = "";
   $("fc-done").style.display = "none";
   show("screen-study");
   renderStudyCard();
+}
+
+function updateStudyStarBtn() {
+  const btn = $("fc-star-btn");
+  if (!btn || !studyState || studyState.queue.length === 0) return;
+  const en = studyState.queue[0].w[0];
+  const on = isStarred(en);
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "⭐ 已收藏" : "☆ 收藏";
 }
 
 function renderStudyCard() {
@@ -422,6 +805,7 @@ function renderStudyCard() {
   $("fc-progress").textContent = `剩餘 ${S.queue.length} 張（共 ${S.total} 張）`;
   $("fc-learned").textContent = `✅ 已熟記 ${S.learned}`;
   $("fc-bar").style.width = (S.learned / S.total * 100) + "%";
+  updateStudyStarBtn();
 
   $("fc-word").textContent = en;
   $("fc-kk").textContent = kk || "";
@@ -430,17 +814,22 @@ function renderStudyCard() {
 
   const sentEl = $("fc-sent");
   if (sent) {
-    const enHtml = sent.s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace("{blank}", `<b>${sent.blank}</b>`);
-    const zhHtml = sent.zh.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const enHtml = esc(sent.s).replace("{blank}", `<b>${esc(sent.blank)}</b>`);
+    const zhHtml = esc(sent.zh);
     sentEl.innerHTML = `<div>${enHtml}</div><div class="fc-sent-zh">${zhHtml}</div>`;
   } else {
     sentEl.innerHTML = "";
   }
   sentEl.style.display = "none";
-  $("fc-tip").textContent = "👆 點一下卡片翻面看中文與例句";
+  $("fc-tip").textContent = "👆 點卡片（或按空白鍵）翻面看中文與例句";
   setTimeout(() => speak(en), 150);
 }
+
+$("fc-star-btn")?.addEventListener("click", () => {
+  if (!studyState || studyState.queue.length === 0) return;
+  toggleStar(studyState.queue[0].w[0]);
+  updateStudyStarBtn();
+});
 
 $("fc-speak-btn")?.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -454,7 +843,7 @@ $("fc-card")?.addEventListener("click", () => {
   $("fc-zh").style.display = studyState.flipped ? "" : "none";
   const hasSent = $("fc-sent").innerHTML !== "";
   $("fc-sent").style.display = (studyState.flipped && hasSent) ? "" : "none";
-  $("fc-tip").textContent = studyState.flipped ? "👆 再點一下翻回正面" : "👆 點一下卡片翻面看中文與例句";
+  $("fc-tip").textContent = studyState.flipped ? "👆 再點一下翻回正面" : "👆 點卡片（或按空白鍵）翻面看中文與例句";
 });
 
 $("fc-again-btn")?.addEventListener("click", () => {
@@ -469,6 +858,7 @@ $("fc-know-btn")?.addEventListener("click", () => {
   if (!studyState || studyState.queue.length === 0) return;
   studyState.queue.shift();
   studyState.learned++;
+  playRightSfx();
   renderStudyCard();
 });
 
@@ -476,17 +866,46 @@ $("fc-home-btn")?.addEventListener("click", () => {
   try { speechSynthesis.cancel(); } catch (e) {}
   show("screen-home");
 });
-$("fc-restart-btn")?.addEventListener("click", () => startStudy());
+$("fc-restart-btn")?.addEventListener("click", () => {
+  if (studyState && studyState.isCustom) startStudy(getWeakWordEntries());
+  else startStudy();
+});
 $("fc-to-quiz-btn")?.addEventListener("click", () => {
   primeSpeech();
-  startQuiz();
+  if (studyState && studyState.isCustom) startWeakQuiz();
+  else startQuiz();
 });
 
 // ===== 出題引擎 =====
+function startWeakQuiz() {
+  clearTimeout(autoTimer);
+  const weakEntries = getWeakWordEntries();
+  if (weakEntries.length === 0) {
+    alert("目前還沒有星號收藏或錯題喔！");
+    return;
+  }
+  qIndex = 0; score = 0; wrong = [];
+  reviewMode = false;
+  weakModeLabel = "弱點特訓";
+  const weakSents = [];
+  weakEntries.forEach(it => {
+    const s = findSentenceForWord(it.w[0], it.unit);
+    if (s) weakSents.push({ s, unit: it.unit });
+  });
+  let modes = getSelectedModes();
+  if (modes.length === 1 && modes[0] === "sentence" && weakSents.length === 0) {
+    modes = ["en2zh", "zh2en", "listen"];
+  }
+  questions = buildEnglishPicks(weakEntries, weakSents, modes, [], questionCount);
+  show("screen-quiz");
+  renderQuestion();
+}
+
 function startQuiz() {
   clearTimeout(autoTimer);
   qIndex = 0; score = 0; wrong = [];
   reviewMode = false;
+  weakModeLabel = "";
   let fWords = getFilteredWords();
   const fSents = getFilteredSentences();
 
@@ -538,16 +957,17 @@ function startQuiz() {
 
 function buildEnglishPicks(fWords, fSents, modes, wrongPool, budget) {
   const wrongSet = new Set(wrongPool.map(w => w.base));
+  const starSet = loadStarredSet();
 
   function weightedPick(pool, n, isSent) {
     if (n >= pool.length) return shuffle(pool.slice());
     let weighted = [];
     pool.forEach((item, i) => {
-      const base = isSent ? item.s.blank : item.w[0];
-      const baseTimes = wrongSet.has(base) ? 3 : 1;
+      const base = isSent ? item.s.base : item.w[0];
+      const boost = (wrongSet.has(base) || starSet.has(base)) ? 3 : 1;
       const isExt = !isSent && EXT_UNITS.includes(item.unit);
       const mult = isExt ? 1 : 4;
-      for (let t = 0; t < baseTimes * mult; t++) weighted.push(i);
+      for (let t = 0; t < boost * mult; t++) weighted.push(i);
     });
     weighted = shuffle(weighted);
     const picked = new Set();
@@ -561,21 +981,36 @@ function buildEnglishPicks(fWords, fSents, modes, wrongPool, budget) {
     return result;
   }
 
+  // 多題型混合：對不重複單字平均分配題型，避免同一測驗重複考同一個單字 3~4 次
   if (modes.length > 1) {
-    const per = budget === 0 ? Infinity : Math.ceil(budget / modes.length);
-    let all = [];
-    modes.forEach(t => {
-      const isSent = t === "sentence";
-      const pool = isSent ? fSents : fWords;
-      const take = Math.min(per, pool.length);
-      const picked = weightedPick(pool, take, isSent);
-      picked.forEach(item => {
-        const entry = isSent ? item.s : item.w;
-        all.push({ type: t, entry, unit: item.unit });
-      });
+    // 以單字去重（優先保留主單元）
+    const uniqWords = [];
+    const seenBase = new Set();
+    fWords.forEach(item => {
+      if (!seenBase.has(item.w[0])) {
+        seenBase.add(item.w[0]);
+        uniqWords.push(item);
+      }
     });
-    const n = budget === 0 ? all.length : Math.min(budget, all.length);
-    return shuffle(all).slice(0, n);
+
+    const sentMap = new Map();
+    fSents.forEach(item => {
+      if (!sentMap.has(item.s.base)) sentMap.set(item.s.base, item);
+    });
+
+    const targetN = budget === 0 ? uniqWords.length : Math.min(budget, uniqWords.length);
+    const pickedWords = weightedPick(uniqWords, targetN, false);
+    const nonSentModes = modes.filter(m => m !== "sentence");
+
+    return shuffle(pickedWords.map((item, idx) => {
+      let t = modes[idx % modes.length];
+      if (t === "sentence") {
+        const sItem = sentMap.get(item.w[0]) || (findSentenceForWord(item.w[0], item.unit) ? { s: findSentenceForWord(item.w[0], item.unit), unit: item.unit } : null);
+        if (sItem) return { type: "sentence", entry: sItem.s, unit: sItem.unit };
+        t = nonSentModes[idx % nonSentModes.length] || "en2zh";
+      }
+      return { type: t, entry: item.w, unit: item.unit };
+    }));
   } else if (modes[0] === "sentence") {
     const n = (budget === 0) ? fSents.length : Math.min(budget, fSents.length);
     const picked = weightedPick(fSents, n, true);
@@ -594,13 +1029,7 @@ function curEntry() {
   return q.type === "sentence" ? SENTENCES[q.idx] : WORDS[q.idx];
 }
 
-function show(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  $(id).classList.add("active");
-}
-
 // ===== 題目渲染 =====
-// 選項：優先從已選範圍挑選並以 Set 去重，不足再由全庫補足
 function buildChoices(en, zh, isZh) {
   const correct = isZh ? zh : en;
   const fieldIdx = isZh ? 1 : 0;
@@ -630,12 +1059,38 @@ function buildChoices(en, zh, isZh) {
   return shuffle([correct, ...dist]);
 }
 
+function updateQuizStarBtn() {
+  const btn = $("quiz-star-btn");
+  if (!btn) return;
+  const q = questions[qIndex];
+  if (!q || q.type === "subject") {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "";
+  const entry = curEntry();
+  const en = entry.base !== undefined ? entry.base : entry[0];
+  const on = isStarred(en);
+  btn.classList.toggle("on", on);
+  btn.textContent = on ? "⭐ 已收藏" : "☆ 收藏";
+}
+
+$("quiz-star-btn")?.addEventListener("click", () => {
+  const q = questions[qIndex];
+  if (!q || q.type === "subject") return;
+  const entry = curEntry();
+  const en = entry.base !== undefined ? entry.base : entry[0];
+  toggleStar(en);
+  updateQuizStarBtn();
+});
+
 function renderQuestion() {
   const q = questions[qIndex];
   if (q.type === "subject") { renderSubjectQuestion(); return; }
   const entry = curEntry();
   const en = entry.base !== undefined ? entry.base : entry[0];
   const zh = entry.zh !== undefined ? entry.zh : entry[1];
+  q._answered = false;
 
   clearTimeout(autoTimer);
   const nbEl = $("next-btn");
@@ -649,17 +1104,18 @@ function renderQuestion() {
   hintBtn.style.display = "";
   $("hint-box").textContent = "";
 
-  const imgWrap = document.querySelector(".word-img-wrap");
-  imgWrap.classList.remove("show");
+  document.querySelector(".word-img-wrap").classList.remove("show");
+  updateQuizStarBtn();
 
   $("progress-text").textContent = `第 ${qIndex + 1} / ${questions.length} 題`;
   $("score-text").textContent = `✓ ${fmtScore(score)}`;
   $("bar-fill").style.width = ((qIndex) / questions.length * 100) + "%";
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
+  $("subj-sol-box").className = "subj-sol-box";
+  $("subj-sol-box").innerHTML = "";
   $("next-btn").style.display = "none";
 
-  // 重置 #zh-hint 樣式避免殘留
   const zhHint = $("zh-hint");
   zhHint.textContent = "";
   zhHint.style.color = "";
@@ -670,13 +1126,13 @@ function renderQuestion() {
   box.innerHTML = "";
   $("type-wrap").style.display = "none";
   $("speak-btn").style.display = "";
-  $("speak-hint").textContent = "點一下聽發音";
+  $("speak-hint").textContent = "點一下聽發音（鍵盤 0）";
 
   if (q.type === "listen") {
     $("qtype-tag").textContent = "👂 聽音寫字";
     $("qword").textContent = zh;
     $("speak-btn").style.display = "";
-    $("speak-hint").textContent = "點一下再聽一次";
+    $("speak-hint").textContent = "點一下再聽一次（鍵盤 0）";
     setupTyping(en, en);
     setTimeout(() => speak(en), 200);
   } else if (q.type === "en2zh") {
@@ -691,10 +1147,11 @@ function renderQuestion() {
     }
     $("hint-btn").style.display = "none";
     const choices = buildChoices(en, zh, true);
-    choices.forEach(c => {
+    choices.forEach((c, idx) => {
       const b = document.createElement("button");
       b.className = "opt";
-      b.textContent = c;
+      b.dataset.choiceVal = c;
+      b.textContent = `${idx + 1}. ${c}`;
       b.addEventListener("click", () => answer(b, c, zh));
       box.appendChild(b);
     });
@@ -707,7 +1164,7 @@ function renderQuestion() {
   } else {
     $("qtype-tag").textContent = "📝 句子填空";
     const s = q.snap ? q.snap : (q.entry ? q.entry : SENTENCES[q.idx]);
-    const display = s.s.replace("{blank}", '<span class="blank">＿＿＿＿</span>');
+    const display = esc(s.s).replace("{blank}", '<span class="blank">＿＿＿＿</span>');
     $("qword").innerHTML = display;
     zhHint.textContent = "💡 " + s.zh;
     setupTyping(s.blank, s.base);
@@ -725,7 +1182,10 @@ function setupTyping(blankWord, baseWord) {
   input.focus();
   $("check-btn").onclick = () => checkTyping(input, blankWord, baseWord);
   input.onkeydown = e => {
-    if (e.key === "Enter") checkTyping(input, blankWord, baseWord);
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      checkTyping(input, blankWord, baseWord);
+    }
   };
 }
 
@@ -774,7 +1234,7 @@ function answer(btn, chosen, correctLabel) {
   optBtns.forEach(b => b.classList.add("disabled"));
   const isRight = chosen === correctLabel;
   optBtns.forEach(b => {
-    if (b.textContent === correctLabel) b.classList.add("correct");
+    if ((b.dataset.choiceVal ?? b.textContent) === correctLabel) b.classList.add("correct");
   });
   if (!isRight) btn.classList.add("wrong");
   if (isRight) {
@@ -784,21 +1244,56 @@ function answer(btn, chosen, correctLabel) {
   }
 }
 
+// 科目題唯一識別碼（含選項，避免「下列何者用字正確？」同題幹碰撞）
+function subjectQuestionKey(unit, q) {
+  const opts = Array.isArray(q.options) ? "::" + q.options.join("|") : "";
+  return unit + "::" + q.q + opts;
+}
+
+// 同步錯題至遊戲存檔，打通雙向複習閉環
+function syncWrongToGameSave(stuName, en, isRight) {
+  if (!stuName || !en) return;
+  try {
+    const gKey = "wordhero_" + stuName;
+    const raw = localStorage.getItem(gKey);
+    if (!raw) return;
+    const gd = JSON.parse(raw);
+    if (!gd || typeof gd !== "object") return;
+    gd.wrong = gd.wrong || {};
+    if (!isRight) {
+      gd.wrong[en] = (gd.wrong[en] || 0) + 1;
+    } else if (gd.wrong[en]) {
+      gd.wrong[en]--;
+      if (gd.wrong[en] <= 0) delete gd.wrong[en];
+    }
+    localStorage.setItem(gKey, JSON.stringify(gd));
+  } catch (e) {}
+}
+
 function finalize(isRight, fbText, rawAnswer) {
   const q = questions[qIndex];
+  q._answered = true;
   const stuName = ($("name-input")?.value || "").trim();
   let correctCountKey = null;
   let wrongSnap = null;
   let speakWord = null;
 
+  if (isRight) playRightSfx(); else playWrongSfx();
+
   if (q.type === "subject") {
-    correctCountKey = q.unit + "::" + q.q.q;
+    correctCountKey = subjectQuestionKey(q.unit, q.q);
     if (!isRight) wrongSnap = { type: "subject", unit: q.unit, q: q.q };
+    if (q.q.solution) {
+      const solBox = $("subj-sol-box");
+      solBox.innerHTML = `<b>📖 解析：</b>${esc(q.q.solution).replace(/\n/g, "<br>")}`;
+      solBox.classList.add("show");
+    }
   } else {
     const entry = curEntry();
     const en = entry.base !== undefined ? entry.base : entry[0];
     speakWord = en;
     correctCountKey = en;
+    syncWrongToGameSave(stuName, en, isRight);
     if (!isRight) {
       const zh = entry.base !== undefined ? entry.zh : entry[1];
       wrongSnap = q.type === "sentence"
@@ -829,22 +1324,23 @@ function finalize(isRight, fbText, rawAnswer) {
 
   const last = qIndex === questions.length - 1;
   const nb = $("next-btn");
-  nb.textContent = last ? "看結果 🎉" : (isRight ? "下一題 ▶" : "記住了，下一題 ▶");
+  nb.textContent = last ? "看結果 🎉" : (isRight ? "下一題 ▶" : "記住了，下一題 ▶（Enter）");
   nb.style.display = "block";
   nb.classList.add("pulse");
 
   clearTimeout(autoTimer);
   if (isRight) {
+    const delay = (q.type === "subject" && q.q.solution) ? 1300 : 1000;
     autoTimer = setTimeout(() => {
       nb.classList.remove("pulse");
       goNext();
-    }, 1000);
+    }, delay);
   } else if (speakWord) {
-    setTimeout(() => speak(speakWord), 250);
+    setTimeout(() => speak(speakWord), 220);
   }
 }
 
-// ===== 科目測驗引擎（國文/數學/自然/社會/英文） =====
+// ===== 科目測驗引擎 =====
 function buildSubjectPicks(subjActive, stuName, budget) {
   const pool = [];
   subjActive.forEach(subj => {
@@ -855,8 +1351,9 @@ function buildSubjectPicks(subjActive, stuName, budget) {
   const wrongSet = new Set(wrongSubj.map(w => w.key));
   let weighted = [];
   pool.forEach((item, i) => {
-    const key = item.unit + "::" + item.q.q;
-    const times = wrongSet.has(key) ? 3 : 1;
+    const key = subjectQuestionKey(item.unit, item.q);
+    const legacyKey = item.unit + "::" + item.q.q;
+    const times = (wrongSet.has(key) || wrongSet.has(legacyKey)) ? 3 : 1;
     for (let t = 0; t < times; t++) weighted.push(i);
   });
   weighted = shuffle(weighted);
@@ -875,8 +1372,10 @@ function buildSubjectPicks(subjActive, stuName, budget) {
 function renderSubjectQuestion() {
   const q = questions[qIndex];
   const item = q.q;
+  q._answered = false;
   clearTimeout(autoTimer);
   $("next-btn").classList.remove("pulse");
+  updateQuizStarBtn();
 
   $("progress-text").textContent = `第 ${qIndex + 1} / ${questions.length} 題`;
   $("score-text").textContent = `✓ ${fmtScore(score)}`;
@@ -896,6 +1395,8 @@ function renderSubjectQuestion() {
   $("options").innerHTML = "";
   $("feedback").textContent = "";
   $("feedback").className = "feedback";
+  $("subj-sol-box").className = "subj-sol-box";
+  $("subj-sol-box").innerHTML = "";
   $("next-btn").style.display = "none";
   $("zh-hint").textContent = "";
   $("zh-hint").style.color = "";
@@ -903,11 +1404,13 @@ function renderSubjectQuestion() {
   $("zh-hint").style.fontFamily = "";
 
   const typeName = { single: "☝️ 單選題", multi: "✋ 多選題", fill: "✍️ 填空題", calc: "🧮 計算題" }[item.type] || "題目";
-  $("qtype-tag").textContent = `📘 ${q.unit}｜${typeName}`;
+  const topicPart = item.topic ? `｜${item.topic}` : "";
+  $("qtype-tag").textContent = `📘 ${q.unit}${topicPart}｜${typeName}`;
+
   let html = "";
-  if (item.passage) html += `<div class="subj-passage">${item.passage}</div>`;
-  if (item.image) html += `<div class="subj-image"><img src="${item.image}" alt="示意圖"></div>`;
-  html += `<div class="qword">${item.q}</div>`;
+  if (item.passage) html += `<div class="subj-passage">${esc(item.passage).replace(/\n/g, "<br>")}</div>`;
+  if (item.image) html += `<div class="subj-image"><img src="${esc(item.image)}" alt="示意圖"></div>`;
+  html += `<div class="subj-qtext">${esc(item.q).replace(/\n/g, "<br>")}</div>`;
   $("qword").innerHTML = html;
 
   const box = $("options");
@@ -928,6 +1431,7 @@ function renderSubjectQuestion() {
     if (item.type === "multi") {
       const submit = document.createElement("button");
       submit.className = "check-btn";
+      submit.id = "subj-multi-submit";
       submit.textContent = "送出 ✓";
       submit.style.marginTop = "10px";
       submit.addEventListener("click", () => {
@@ -947,7 +1451,12 @@ function renderSubjectQuestion() {
     input.focus();
     input.placeholder = "輸入答案…";
     $("check-btn").onclick = () => checkSubjectFill(input);
-    input.onkeydown = e => { if (e.key === "Enter") checkSubjectFill(input); };
+    input.onkeydown = e => {
+      if (e.key === "Enter") {
+        e.stopPropagation();
+        checkSubjectFill(input);
+      }
+    };
   }
 }
 
@@ -964,7 +1473,7 @@ function checkSubjectSingle(btn, k) {
   optBtns.forEach((b, i) => { if (i === correctDisplay) b.classList.add("correct"); });
   if (!isRight) btn.classList.add("wrong");
   if (isRight) finalize(true, "✓ 答對了！", "");
-  else finalize(false, `✗ 正確答案是 ${String.fromCharCode(65 + correctDisplay)}`, "");
+  else finalize(false, `✗ 正確答案是 (${String.fromCharCode(65 + correctDisplay)}) ${qq.q.options[correct]}`, "");
 }
 
 function checkSubjectMulti() {
@@ -1021,6 +1530,7 @@ $("quiz-quit-btn")?.addEventListener("click", () => {
   if (confirm("要結束這次測驗回到首頁嗎？")) {
     clearTimeout(autoTimer);
     try { speechSynthesis.cancel(); } catch (e) {}
+    updateWeakBanner();
     show("screen-home");
   }
 });
@@ -1030,8 +1540,10 @@ $("speak-btn").addEventListener("click", () => {
   if (!q || q.type === "zh2en") return;
   const entry = curEntry();
   if (q.type === "sentence") {
-    const s = entry.s !== undefined ? entry.s : (q.entry ? q.entry.s : SENTENCES[q.idx].s);
-    speak(s.replace("{blank}", "blank"));
+    const sObj = entry.s !== undefined ? entry : (q.entry ? q.entry : SENTENCES[q.idx]);
+    // 作答後唸出完整句子，強化語感記憶；作答前隱藏目標字
+    const fillWord = q._answered ? (sObj.blank || "blank") : "blank";
+    speak(sObj.s.replace("{blank}", fillWord));
   } else {
     speak(entry.base !== undefined ? entry.base : entry[0]);
   }
@@ -1102,15 +1614,49 @@ $("hint-btn").addEventListener("click", () => {
 });
 
 $("next-btn").addEventListener("click", () => goNext());
+
+// 全域鍵盤快捷鍵（測驗 1~4 / A~D 選答案、0 聽發音、Enter 下一題；閃卡 空白鍵翻面、左右鍵分類）
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && $("screen-quiz").classList.contains("active") && $("next-btn").style.display === "block") {
-    e.preventDefault();
-    goNext();
+  const tag = (e.target && e.target.tagName) || "";
+  const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+  if ($("screen-quiz").classList.contains("active")) {
+    if (e.key === "Enter" && $("next-btn").style.display === "block") {
+      e.preventDefault();
+      goNext();
+      return;
+    }
+    if (inInput) return;
+    if (e.key === "0" && $("speak-btn").style.display !== "none") {
+      e.preventDefault();
+      $("speak-btn").click();
+      return;
+    }
+    const idxMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+    const k = idxMap[e.key.toLowerCase()];
+    if (k !== undefined) {
+      const opts = document.querySelectorAll("#options .opt:not(.disabled)");
+      if (opts[k]) {
+        e.preventDefault();
+        opts[k].click();
+      }
+    }
+    return;
+  }
+
+  if ($("screen-study").classList.contains("active") && !inInput) {
+    if (!studyState || studyState.queue.length === 0) return;
+    if (e.key === " ") { e.preventDefault(); $("fc-card").click(); }
+    else if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); $("fc-again-btn").click(); }
+    else if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); $("fc-know-btn").click(); }
+    else if (e.key === "0") { e.preventDefault(); $("fc-speak-btn").click(); }
+    else if (e.key.toLowerCase() === "s") { e.preventDefault(); $("fc-star-btn").click(); }
   }
 });
 
 // ===== 結果 =====
 function getRangeLabel() {
+  if (weakModeLabel) return weakModeLabel;
   const m = {
     "05":"第五回","06":"第六回","07":"第七回","08":"第八回","09":"第九回","10":"第十回",
     "11":"第十一回","12":"第十二回","13":"第十三回","14":"第十四回","15":"第十五回","16":"第十六回","17":"第十七回",
@@ -1143,7 +1689,7 @@ function showResult() {
     const elMsg = $("rs-message");
     if (elMsg) elMsg.textContent = msg;
     const elRT = $("review-title") || document.querySelector("#screen-result .review-title");
-    if (elRT) elRT.textContent = reviewMode ? "📖 錯題複習結果（不會另存成績）" : "📖 答錯的題目（可點喇叭複習）";
+    if (elRT) elRT.textContent = reviewMode ? "📖 錯題複習結果（不會另存成績）" : "📖 答錯的題目（可點喇叭複習或加 ⭐ 收藏）";
 
     if (!reviewMode) {
       try {
@@ -1162,8 +1708,8 @@ function showResult() {
         li.className = "review-item";
         if (w.type === "subject") {
           const ans = w.q.answerText || (Array.isArray(w.q.answer) ? w.q.answer.map(i => String.fromCharCode(65 + i)).join("、") : String.fromCharCode(65 + w.q.answer));
-          li.innerHTML = `<span class="tag">${w.unit}</span><span class="w">${w.q.q}</span>` +
-            `<div class="sol" style="display:none; color:#475569; font-size:.85rem; margin-top:4px;">正解：${ans}<br>${w.q.solution || ""}</div>`;
+          li.innerHTML = `<span class="tag">${esc(w.unit)}</span><span class="w">${esc(w.q.q)}</span>` +
+            `<div class="sol" style="display:none; color:#475569; font-size:.85rem; margin-top:4px;">正解：${esc(ans)}<br>${esc(w.q.solution || "").replace(/\n/g, "<br>")}</div>`;
           const btn = document.createElement("button");
           btn.className = "spk";
           btn.textContent = "🔍";
@@ -1174,7 +1720,19 @@ function showResult() {
           });
           li.appendChild(btn);
         } else {
-          li.innerHTML = `<span class="w">${w.base}</span><span class="c">${w.zh}</span>`;
+          li.innerHTML = `<span class="w">${esc(w.base)}</span><span class="c">${esc(w.zh)}</span>`;
+          const stBtn = document.createElement("button");
+          const starred = isStarred(w.base);
+          stBtn.className = "stbtn" + (starred ? " on" : "");
+          stBtn.textContent = starred ? "⭐" : "☆";
+          stBtn.title = "星號收藏";
+          stBtn.addEventListener("click", () => {
+            const on = toggleStar(w.base);
+            stBtn.classList.toggle("on", on);
+            stBtn.textContent = on ? "⭐" : "☆";
+          });
+          li.appendChild(stBtn);
+
           const spk = document.createElement("button");
           spk.className = "spk";
           spk.textContent = "🔊";
@@ -1188,16 +1746,32 @@ function showResult() {
     console.error("showResult error", e);
     alert("顯示成績時發生錯誤：" + e.message);
   } finally {
+    updateWeakBanner();
     show("screen-result");
     const bar = $("bar-fill");
     if (bar) bar.style.width = "100%";
   }
 }
 
-// ===== 成績紀錄（存本機 localStorage + 雲端自動同步） =====
+// ===== 成績紀錄（本機 + 雲端安全雙向合併 + 刪除墓碑防復活） =====
 const REC_KEY = "vocab_quiz_records";
 const SYNC_KEY = "vocab_sync_id";
+const DEL_KEY = "vocab_deleted_keys";
 const NPOINT_BASE = "https://api.npoint.io";
+
+function recordKey(r) {
+  return `${r.ts}-${r.name || ""}-${r.score}-${r.total}`;
+}
+function loadDeletedSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(DEL_KEY)) || []); }
+  catch (e) { return new Set(); }
+}
+function addDeletedKey(k) {
+  const arr = [...loadDeletedSet()];
+  if (!arr.includes(k)) arr.unshift(k);
+  if (arr.length > 300) arr.length = 300;
+  try { localStorage.setItem(DEL_KEY, JSON.stringify(arr)); } catch (e) {}
+}
 
 function loadRecords() {
   try { return JSON.parse(localStorage.getItem(REC_KEY)) || []; }
@@ -1208,31 +1782,50 @@ function saveRecord(entry) {
   recs.unshift(entry);
   if (recs.length > 200) recs.length = 200;
   localStorage.setItem(REC_KEY, JSON.stringify(recs));
-  syncUpload().catch(() => {});
+  syncUpload(false).catch(() => {});
 }
-function deleteRecord(idx) {
+async function deleteRecordByKey(targetKey) {
   const recs = loadRecords();
-  if (idx < 0 || idx >= recs.length) return;
+  const idx = recs.findIndex(r => recordKey(r) === targetKey);
+  if (idx < 0) return;
+  addDeletedKey(targetKey);
   recs.splice(idx, 1);
   localStorage.setItem(REC_KEY, JSON.stringify(recs));
-  syncUpload().catch(() => {});
-  renderRecords();
+  renderRecordsDOM(recs);
+  await syncUpload(true).catch(() => {});
 }
+
 function getWrongWordsByName(name) {
-  if (!name) return [];
   const recs = loadRecords();
   const wrongMap = {};
-  recs.forEach(r => {
-    if (r.name !== name || !r.wrong) return;
-    r.wrong.forEach(w => {
-      if (w.type === "subject" || !w.base) return;
-      const key = w.base;
-      if (!wrongMap[key]) wrongMap[key] = { base: w.base, zh: w.zh, type: w.type, wrongCount: 0 };
-      wrongMap[key].wrongCount++;
+  if (name) {
+    recs.forEach(r => {
+      if (r.name !== name || !r.wrong) return;
+      r.wrong.forEach(w => {
+        if (w.type === "subject" || !w.base) return;
+        const key = w.base;
+        if (!wrongMap[key]) wrongMap[key] = { base: w.base, zh: w.zh, type: w.type, wrongCount: 0 };
+        wrongMap[key].wrongCount++;
+      });
     });
-  });
+    // 合併遊戲模式的錯題紀錄
+    try {
+      const gSave = JSON.parse(localStorage.getItem("wordhero_" + name));
+      if (gSave && gSave.wrong) {
+        const lookup = getWordLookup();
+        for (const [en, cnt] of Object.entries(gSave.wrong)) {
+          if (cnt > 0) {
+            const info = lookup.get(en);
+            if (!wrongMap[en]) wrongMap[en] = { base: en, zh: info ? info.w[1] : "", type: "en2zh", wrongCount: 0 };
+            wrongMap[en].wrongCount += cnt;
+          }
+        }
+      }
+    } catch (e) {}
+  }
   const correctKey = `correct_${name}`;
-  const correctCounts = JSON.parse(localStorage.getItem(correctKey)) || {};
+  let correctCounts = {};
+  try { correctCounts = (name && JSON.parse(localStorage.getItem(correctKey))) || {}; } catch (e) {}
   return Object.entries(wrongMap)
     .map(([base, w]) => {
       const correct = correctCounts[base] || 0;
@@ -1242,6 +1835,7 @@ function getWrongWordsByName(name) {
     .filter(w => w.count > 0)
     .sort((a, b) => b.count - a.count);
 }
+
 function getWrongSubjectByName(name) {
   if (!name) return [];
   const recs = loadRecords();
@@ -1250,16 +1844,18 @@ function getWrongSubjectByName(name) {
     if (r.name !== name || !r.wrong) return;
     r.wrong.forEach(w => {
       if (w.type !== "subject" || !w.q) return;
-      const key = w.unit + "::" + w.q.q;
-      if (!wrongMap[key]) wrongMap[key] = { key, unit: w.unit, q: w.q, wrongCount: 0 };
+      const key = subjectQuestionKey(w.unit, w.q);
+      const legacyKey = w.unit + "::" + w.q.q;
+      if (!wrongMap[key]) wrongMap[key] = { key, legacyKey, unit: w.unit, q: w.q, wrongCount: 0 };
       wrongMap[key].wrongCount++;
     });
   });
   const correctKey = `correct_subj_${name}`;
-  const correctCounts = JSON.parse(localStorage.getItem(correctKey)) || {};
+  let correctCounts = {};
+  try { correctCounts = JSON.parse(localStorage.getItem(correctKey)) || {}; } catch (e) {}
   return Object.values(wrongMap)
     .map(w => {
-      const correct = correctCounts[w.key] || 0;
+      const correct = (correctCounts[w.key] || 0) + (w.key !== w.legacyKey ? (correctCounts[w.legacyKey] || 0) : 0);
       const effectiveWrong = Math.max(0, w.wrongCount - Math.floor(correct / 3));
       return { key: w.key, unit: w.unit, q: w.q, count: effectiveWrong };
     })
@@ -1280,15 +1876,38 @@ async function getSyncId(createIfMissing = true) {
     return id;
   } catch (e) { console.warn("getSyncId failed", e); return null; }
 }
-async function syncUpload() {
+
+// 安全上傳：先下載雲端合併並過濾已刪除墓碑，避免清空本機後新考一筆就覆蓋整班雲端資料
+async function syncUpload(fromDelete = false) {
   let id = localStorage.getItem(SYNC_KEY);
   if (!id) {
     id = await getSyncId(true);
     if (!id) return;
   }
-  const recs = loadRecords();
+  const deleted = loadDeletedSet();
+  const localRecs = loadRecords().filter(r => !deleted.has(recordKey(r)));
+  let merged = localRecs.slice();
   try {
-    await fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(recs) });
+    const res = await fetch(`${NPOINT_BASE}/${id}`);
+    if (res.ok) {
+      const cloudRecs = await res.json();
+      if (Array.isArray(cloudRecs)) {
+        const seen = new Set(merged.map(recordKey));
+        for (const r of cloudRecs) {
+          const k = recordKey(r);
+          if (!deleted.has(k) && !seen.has(k)) {
+            seen.add(k);
+            merged.push(r);
+          }
+        }
+      }
+    }
+    merged.sort((a, b) => b.ts - a.ts);
+    if (merged.length > 200) merged.length = 200;
+    if (!fromDelete) {
+      // 若本機曾清空，只上傳合併結果保護雲端，不強制把全班紀錄塞回本機；若為一般同步則由 syncDownload 更新本機
+    }
+    await fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(merged) });
     const el = document.getElementById("sync-status");
     if (el) { el.textContent = "☁️ 已同步 " + new Date().toLocaleTimeString(); el.style.color = "#059669"; }
   } catch (e) {
@@ -1297,6 +1916,7 @@ async function syncUpload() {
     if (el) { el.textContent = "☁️ 同步失敗（離線）"; el.style.color = "#dc2626"; }
   }
 }
+
 async function syncDownload() {
   const id = localStorage.getItem(SYNC_KEY);
   if (!id) return null;
@@ -1305,24 +1925,24 @@ async function syncDownload() {
     if (!res.ok) throw new Error("fetch failed");
     const cloudRecs = await res.json();
     if (!Array.isArray(cloudRecs)) return null;
-    const localRecs = loadRecords();
-    const seen = new Set(cloudRecs.map(r => `${r.ts}-${r.name}-${r.score}-${r.total}`));
-    let added = 0;
+    const deleted = loadDeletedSet();
+    const filteredCloud = cloudRecs.filter(r => !deleted.has(recordKey(r)));
+    const localRecs = loadRecords().filter(r => !deleted.has(recordKey(r)));
+    const seen = new Set(filteredCloud.map(recordKey));
+    let changed = filteredCloud.length !== cloudRecs.length;
     for (const r of localRecs) {
-      const key = `${r.ts}-${r.name}-${r.score}-${r.total}`;
-      if (!seen.has(key)) { cloudRecs.push(r); added++; }
+      const k = recordKey(r);
+      if (!seen.has(k)) { filteredCloud.push(r); seen.add(k); changed = true; }
     }
-    cloudRecs.sort((a, b) => b.ts - a.ts);
-    if (cloudRecs.length > 200) cloudRecs.length = 200;
-    if (added > 0) {
-      localStorage.setItem(REC_KEY, JSON.stringify(cloudRecs));
-      fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cloudRecs) }).catch(() => {});
-    } else {
-      localStorage.setItem(REC_KEY, JSON.stringify(cloudRecs));
+    filteredCloud.sort((a, b) => b.ts - a.ts);
+    if (filteredCloud.length > 200) filteredCloud.length = 200;
+    localStorage.setItem(REC_KEY, JSON.stringify(filteredCloud));
+    if (changed) {
+      fetch(`${NPOINT_BASE}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(filteredCloud) }).catch(() => {});
     }
     const el = document.getElementById("sync-status");
     if (el) { el.textContent = "☁️ 已同步 " + new Date().toLocaleTimeString(); el.style.color = "#059669"; }
-    return cloudRecs;
+    return filteredCloud;
   } catch (e) {
     console.warn("syncDownload failed", e);
     const el = document.getElementById("sync-status");
@@ -1330,48 +1950,110 @@ async function syncDownload() {
     return null;
   }
 }
+
 function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 function fmtTime(ts) {
   const d = new Date(ts);
   return `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
-async function renderRecords() {
+function renderRecordsDOM(allRecs) {
   const syncId = localStorage.getItem(SYNC_KEY);
-  if (syncId) {
-    const statusEl = document.getElementById("sync-status");
-    if (statusEl) { statusEl.textContent = "☁️ 同步中…"; statusEl.style.color = "#64748b"; }
-    await syncDownload();
-  }
-  const recs = loadRecords();
-  const list = $("records-list");
-  list.innerHTML = "";
   const syncCodeEl = document.getElementById("sync-code");
   if (syncCodeEl) syncCodeEl.textContent = syncId || "（尚未建立）";
   const syncInput = document.getElementById("sync-input");
   if (syncInput && !syncInput.value) syncInput.placeholder = syncId ? "輸入他班同步碼" : "貼上同步碼";
-  if (recs.length === 0) {
+
+  // 更新學生下拉選單
+  const sel = $("rec-student-filter");
+  const curFilter = sel ? sel.value : "";
+  if (sel) {
+    const names = [...new Set(allRecs.map(r => (r.name || "").trim()).filter(Boolean))];
+    sel.innerHTML = `<option value="">全部學生（${allRecs.length} 筆）</option>` +
+      names.map(n => `<option value="${esc(n)}" ${n === curFilter ? "selected" : ""}>${esc(n)}</option>`).join("");
+  }
+
+  const filtered = curFilter ? allRecs.filter(r => (r.name || "").trim() === curFilter) : allRecs;
+
+  // 統計摘要
+  const statsEl = $("rec-stats");
+  const twEl = $("top-wrong-box");
+  if (statsEl) {
+    const totalQuizzes = filtered.length;
+    const sumScore = filtered.reduce((a, r) => a + (Number(r.score) || 0), 0);
+    const sumTotal = filtered.reduce((a, r) => a + (Number(r.total) || 0), 0);
+    const avgPct = sumTotal > 0 ? Math.round(sumScore / sumTotal * 100) : 0;
+    statsEl.innerHTML = `
+      <div class="rec-stat-box"><div class="num">${totalQuizzes}</div><div class="lbl">測驗次數</div></div>
+      <div class="rec-stat-box"><div class="num">${sumTotal}</div><div class="lbl">累計作答題數</div></div>
+      <div class="rec-stat-box"><div class="num">${totalQuizzes ? avgPct + "%" : "—"}</div><div class="lbl">平均正確率</div></div>`;
+  }
+
+  if (twEl) {
+    const freq = new Map();
+    filtered.forEach(r => {
+      (r.wrong || []).forEach(w => {
+        if (w.type !== "subject" && w.base) {
+          const cur = freq.get(w.base) || { base: w.base, zh: w.zh || "", n: 0 };
+          cur.n++;
+          freq.set(w.base, cur);
+        }
+      });
+    });
+    const top = [...freq.values()].sort((a, b) => b.n - a.n).slice(0, 6);
+    if (top.length > 0) {
+      twEl.style.display = "block";
+      twEl.innerHTML = `<b>🔥 最常答錯單字（點一下聽發音）：</b>
+        <div class="tw-chips">${top.map(t =>
+          `<button type="button" class="tw-chip" data-twspeak="${esc(t.base)}">🔊 ${esc(t.base)} (${t.n})</button>`).join("")}</div>`;
+    } else {
+      twEl.style.display = "none";
+    }
+  }
+
+  const list = $("records-list");
+  list.innerHTML = "";
+  if (filtered.length === 0) {
     list.innerHTML = '<li class="empty-records">還沒有任何成績紀錄。</li>';
     return;
   }
-  recs.forEach((r, i) => {
+  filtered.forEach(r => {
+    const rKey = recordKey(r);
+    const realIdx = allRecs.findIndex(x => recordKey(x) === rKey);
     const li = document.createElement("li");
     li.className = "records-item";
     li.innerHTML =
-      `<span class="rn">${r.name || "（未署名）"}</span>` +
-      `<span class="rm">${r.mode || ""}${r.range ? "・" + r.range : ""}・${r.total} 題</span>` +
-      `<span class="rs">${fmtScore(r.score)} 分</span>` +
+      `<span class="rn">${esc(r.name || "（未署名）")}</span>` +
+      `<span class="rm">${esc(r.mode || "")}${r.range ? "・" + esc(r.range) : ""}・${Number(r.total) || 0} 題</span>` +
+      `<span class="rs">${fmtScore(Number(r.score) || 0)} 分</span>` +
       `<span class="rd">${fmtTime(r.ts)}</span>` +
       `<button class="rdel" title="刪除此筆紀錄">✕</button>`;
     li.querySelector(".rdel").addEventListener("click", (e) => {
       e.stopPropagation();
       if (confirm(`確定刪除 ${r.name || "（未署名）"} ${fmtTime(r.ts)} 的成績？`)) {
-        deleteRecord(i);
+        deleteRecordByKey(rKey);
       }
     });
-    li.addEventListener("click", () => openRecordDetail(i));
+    li.addEventListener("click", () => { if (realIdx >= 0) openRecordDetail(realIdx); });
     list.appendChild(li);
   });
+}
+
+$("top-wrong-box")?.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-twspeak]");
+  if (b) speak(b.dataset.twspeak);
+});
+$("rec-student-filter")?.addEventListener("change", () => renderRecordsDOM(loadRecords()));
+
+async function renderRecords() {
+  renderRecordsDOM(loadRecords());
+  const syncId = localStorage.getItem(SYNC_KEY);
+  if (syncId) {
+    const statusEl = document.getElementById("sync-status");
+    if (statusEl) { statusEl.textContent = "☁️ 同步中…"; statusEl.style.color = "#64748b"; }
+    const merged = await syncDownload();
+    if (merged) renderRecordsDOM(merged);
+  }
 }
 
 function openRecordDetail(i) {
@@ -1391,8 +2073,8 @@ function openRecordDetail(i) {
       li.className = "review-item";
       if (x.type === "subject") {
         const ans = x.q.answerText || (Array.isArray(x.q.answer) ? x.q.answer.map(idx => String.fromCharCode(65 + idx)).join("、") : String.fromCharCode(65 + x.q.answer));
-        li.innerHTML = `<span class="rt">${x.unit}</span><span class="w">${x.q.q}</span>` +
-          `<div class="sol" style="display:none; color:#475569; font-size:.85rem; margin-top:4px;">正解：${ans}<br>${x.q.solution || ""}</div>`;
+        li.innerHTML = `<span class="rt">${esc(x.unit)}</span><span class="w">${esc(x.q.q)}</span>` +
+          `<div class="sol" style="display:none; color:#475569; font-size:.85rem; margin-top:4px;">正解：${esc(ans)}<br>${esc(x.q.solution || "").replace(/\n/g, "<br>")}</div>`;
         const btn = document.createElement("button");
         btn.className = "spk";
         btn.textContent = "🔍";
@@ -1404,7 +2086,18 @@ function openRecordDetail(i) {
         li.appendChild(btn);
       } else {
         const tag = { listen: "聽音", en2zh: "英中", zh2en: "中英", sentence: "句子" }[x.type] || "單字";
-        li.innerHTML = `<span class="rt">${tag}</span><span class="w">${x.base}</span><span class="c">${x.zh}</span>`;
+        li.innerHTML = `<span class="rt">${esc(tag)}</span><span class="w">${esc(x.base)}</span><span class="c">${esc(x.zh)}</span>`;
+        const stBtn = document.createElement("button");
+        const starred = isStarred(x.base);
+        stBtn.className = "stbtn" + (starred ? " on" : "");
+        stBtn.textContent = starred ? "⭐" : "☆";
+        stBtn.addEventListener("click", () => {
+          const on = toggleStar(x.base);
+          stBtn.classList.toggle("on", on);
+          stBtn.textContent = on ? "⭐" : "☆";
+        });
+        li.appendChild(stBtn);
+
         const spk = document.createElement("button");
         spk.className = "spk";
         spk.textContent = "🔊";
@@ -1427,6 +2120,7 @@ function startReviewFromRecord(i) {
   lastReviewIdx = i;
   qIndex = 0; score = 0; wrong = [];
   reviewMode = true;
+  weakModeLabel = "";
   questions = r.wrong.map(x => {
     if (x.type === "subject") return { type: "subject", q: x.q, unit: x.unit };
     return {
@@ -1441,8 +2135,8 @@ function startReviewFromRecord(i) {
 }
 
 $("records-btn").addEventListener("click", () => {
-  renderRecords();
   show("screen-records");
+  renderRecords();
 });
 $("records-home-btn").addEventListener("click", () => show("screen-home"));
 $("rd-home-btn").addEventListener("click", () => show("screen-records"));
@@ -1451,9 +2145,9 @@ $("rd-replay").addEventListener("click", () => {
   if (!isNaN(i)) { primeSpeech(); startReviewFromRecord(i); }
 });
 $("clear-records-btn").addEventListener("click", () => {
-  if (confirm("確定要清空本機成績紀錄嗎？（雲端仍保留）")) {
+  if (confirm("確定要清空本機成績紀錄嗎？（雲端紀錄仍會保留，之後按「立即同步」可取回）")) {
     localStorage.removeItem(REC_KEY);
-    renderRecords();
+    renderRecordsDOM([]);
   }
 });
 $("create-sync-btn")?.addEventListener("click", async () => {
@@ -1464,9 +2158,9 @@ $("create-sync-btn")?.addEventListener("click", async () => {
     localStorage.removeItem(SYNC_KEY);
     const id = await getSyncId(true);
     if (id) {
-      await syncUpload();
+      await syncUpload(false);
       alert("已建立同步碼：\n" + id + "\n\n請複製並貼到其他 iPad 的「貼上同步碼」後按加入。");
-      renderRecords();
+      renderRecordsDOM(loadRecords());
     } else throw new Error("建立失敗");
   } catch (e) { alert("建立失敗：" + e.message); }
   finally { btn.textContent = old; btn.disabled = false; }
@@ -1488,7 +2182,7 @@ $("join-sync-btn")?.addEventListener("click", async () => {
     input.value = "";
     alert("已加入同步碼，正在合併成績…");
     await syncDownload();
-    renderRecords();
+    renderRecordsDOM(loadRecords());
   } catch (e) { alert("加入失敗：" + e.message); }
 });
 $("manual-sync-btn")?.addEventListener("click", async () => {
@@ -1497,8 +2191,8 @@ $("manual-sync-btn")?.addEventListener("click", async () => {
   btn.textContent = "同步中…"; btn.disabled = true;
   try {
     await syncDownload();
-    await syncUpload();
-    renderRecords();
+    await syncUpload(false);
+    renderRecordsDOM(loadRecords());
   } finally { btn.textContent = old; btn.disabled = false; }
 });
 $("export-btn")?.addEventListener("click", () => {
@@ -1521,18 +2215,18 @@ $("import-file")?.addEventListener("change", async (e) => {
     const data = JSON.parse(text);
     if (!Array.isArray(data)) throw new Error("格式錯誤");
     const local = loadRecords();
-    const seen = new Set(local.map(r => `${r.ts}-${r.name}-${r.score}-${r.total}`));
+    const seen = new Set(local.map(recordKey));
     let added = 0;
     for (const r of data) {
-      const key = `${r.ts}-${r.name}-${r.score}-${r.total}`;
-      if (!seen.has(key)) { local.push(r); added++; }
+      const key = recordKey(r);
+      if (!seen.has(key)) { local.push(r); seen.add(key); added++; }
     }
     local.sort((a, b) => b.ts - a.ts);
     if (local.length > 200) local.length = 200;
     localStorage.setItem(REC_KEY, JSON.stringify(local));
     alert(`已匯入 ${added} 筆新紀錄（共 ${local.length} 筆）`);
-    if (localStorage.getItem(SYNC_KEY)) await syncUpload();
-    renderRecords();
+    if (localStorage.getItem(SYNC_KEY)) await syncUpload(false);
+    renderRecordsDOM(loadRecords());
   } catch (err) { alert("匯入失敗：" + err.message); }
   finally { e.target.value = ""; }
 });
@@ -1546,6 +2240,10 @@ $("qr-home-btn").addEventListener("click", () => show("screen-home"));
 $("retry-btn").addEventListener("click", () => {
   primeSpeech();
   if (reviewMode && lastReviewIdx >= 0) startReviewFromRecord(lastReviewIdx);
+  else if (weakModeLabel) startWeakQuiz();
   else startQuiz();
 });
-$("home-btn").addEventListener("click", () => show("screen-home"));
+$("home-btn").addEventListener("click", () => {
+  updateWeakBanner();
+  show("screen-home");
+});

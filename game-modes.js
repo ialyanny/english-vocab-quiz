@@ -1,14 +1,15 @@
 "use strict";
-// ===== 單字大冒險：自由玩法模組（閃電配對 / 勇者對決 / 閃卡暖身 / 拼字大師） =====
+// ===== 單字大冒險：自由玩法模組（閃電配對 / 例句挑戰 / 勇者對決 / 閃卡暖身 / 拼字大師） =====
 
 const PLAY_MODES = [
   { id: "zap",    e: "⚡", n: "閃電配對", hot: true,  d: "明牌連連看！不扣血、節奏快、連擊超爽！" },
+  { id: "cloze",  e: "📝", n: "例句挑戰", hot: true,  d: "看例句選單字（四選一免打字），大考必備！" },
   { id: "battle", e: "⚔️", n: "勇者對決", hot: false, d: "真實攻擊力打怪＋技能三選一，答錯可復仇！" },
   { id: "flash",  e: "🃏", n: "閃卡暖身", hot: false, d: "聽發音翻卡片看例句，先記熟最輕鬆！" },
   { id: "spell",  e: "✍️", n: "拼字大師", hot: false, d: "點字母或打字皆可，漸進提示零壓力！" },
 ];
 const PLAY_MODE = Object.fromEntries(PLAY_MODES.map(m => [m.id, m]));
-const MINI_KINDS = ["zap", "flash", "spell"]; // 不走 RPG 競技場畫面的玩法
+const MINI_KINDS = ["zap", "cloze", "flash", "spell"]; // 不走 RPG 競技場畫面的玩法
 
 // ---------- 技能三選一（勇者對決每打倒 3 隻觸發） ----------
 const SKILL_EVERY = 3;
@@ -54,6 +55,7 @@ function startMini() {
   $("m-title").textContent = `${B.sec.label}・${info.e} ${info.n}`;
   show("s-mini");
   if (B.kind === "zap") startZap();
+  else if (B.kind === "cloze") startCloze();
   else if (B.kind === "flash") startFlash();
   else startSpell();
 }
@@ -62,7 +64,7 @@ function updateMiniTop(txt) {
   $("m-hearts").textContent = txt;
 }
 
-// ---------- 1. ⚡ 閃電配對（明牌連連看，不扣血、超快感） ----------
+// ---------- 1. ⚡ 閃電配對（明牌連連看，同義中文自動防撞） ----------
 const shortZh = zh => {
   const s = String(zh).split(/[；;]/)[0].trim();
   return s.length > 16 ? s.slice(0, 15) + "…" : s;
@@ -125,12 +127,20 @@ function tapZap(el) {
   beep([[520, .04, "triangle"]]);
 
   if (!Z.selEn || !Z.selZh) return;
-  const a = Z.selEn, b = Z.selZh;
+  const a = Z.selEn, b = Z.selZh; // a = en card, b = zh card
   Z.selEn = null; Z.selZh = null;
 
-  if (a.dataset.k === b.dataset.k) {
-    const wave = Z.waves[Z.wi];
-    const w = wave[+a.dataset.k];
+  const wave = Z.waves[Z.wi];
+  const ka = +a.dataset.k, kb = +b.dataset.k;
+  const sameMeaning = ka === kb || shortZh(wave[ka][1]) === shortZh(wave[kb][1]);
+
+  if (sameMeaning) {
+    // 若同義字（例如 hardly / barely 皆為「幾乎不」）點到另一張相同中文卡，自動交換剩餘中文卡的 k，確保後續也能正常配對
+    if (ka !== kb) {
+      const otherZh = [...document.querySelectorAll('.zcard.zh:not(.done)')].find(elZh => elZh !== b && +elZh.dataset.k === ka);
+      if (otherZh) otherZh.dataset.k = String(kb);
+    }
+    const w = wave[ka];
     a.classList.remove("sel"); b.classList.remove("sel");
     a.classList.add("done"); b.classList.add("done");
     Z.waveMatched++;
@@ -150,14 +160,13 @@ function tapZap(el) {
         Z.wi++;
         if (Z.wi >= Z.waves.length) endBattle(true);
         else renderZapWave();
-      }, 500);
+      }, 480);
     }
   } else {
     Z.busy = true;
     B.combo = 0;
     B.mistakes++;
-    const wave = Z.waves[Z.wi];
-    const w = wave[+a.dataset.k];
+    const w = wave[ka];
     if (w && !B.missed.some(x => x[0] === w[0])) B.missed.push(w);
     a.classList.remove("sel"); b.classList.remove("sel");
     a.classList.add("bad"); b.classList.add("bad");
@@ -173,7 +182,88 @@ function tapZap(el) {
   }
 }
 
-// ---------- 2. 🃏 閃卡暖身（零壓力預習＋拿獎勵） ----------
+// ---------- 2. 📝 例句挑戰（大考必考克漏字，四選一免打字） ----------
+function startCloze() {
+  $("m-info").innerHTML = `看例句與中文翻譯，選出最適合填入空格的單字！`;
+  renderCloze();
+}
+
+function renderCloze() {
+  if (B.queue.length === 0) { endBattle(true); return; }
+  B.locked = false;
+  const item = B.queue[0];
+  const [en, zh] = item.w;
+  const s = findSentence(en);
+  updateMiniTop(`📝 第 ${B.defeated + 1} / ${B.total} 題${B.combo >= 2 ? `・🔥 ${B.combo}連擊` : ""}`);
+
+  let answer, headHtml, fullSentenceToSpeak;
+  if (s) {
+    answer = s.blank;
+    fullSentenceToSpeak = s.s.replace("{blank}", s.blank);
+    headHtml = `
+      <div class="qsent">${esc(s.s).replace("{blank}", "<b>＿＿＿＿</b>")}</div>
+      <div class="qsub">💡 ${esc(s.zh)}</div>`;
+  } else {
+    // 延伸字若無例句，平順降級為中文選英文四選一
+    answer = en;
+    fullSentenceToSpeak = en;
+    headHtml = `
+      <div class="qtype">選出符合意思的英文單字</div>
+      <div class="qmain zh">${esc(zh)}</div>
+      <div class="qsub"></div>`;
+  }
+
+  // 建立 3 個不重複英文干擾項（排除原形與詞形變化本身）
+  const rawDist = distractors(0, en, 5).filter(d => d.toLowerCase() !== answer.toLowerCase());
+  const opts = shuffle([answer, ...rawDist.slice(0, 3)]);
+  B.cz = { en, zh, answer, fullSentenceToSpeak, hasSent: !!s };
+
+  $("m-area").innerHTML = `
+    <div style="text-align:center;">
+      ${headHtml}
+      <div class="choices" id="cz-choices">
+        ${opts.map((o, i) => `<button class="choice" data-v="${esc(o)}" onclick="pickCloze(this)">${i + 1}. ${esc(o)}</button>`).join("")}
+      </div>
+      <div class="feedback" id="cz-fb"></div>
+    </div>`;
+}
+
+function pickCloze(btn) {
+  if (B.locked) return;
+  B.locked = true;
+  const chosen = btn.dataset.v;
+  const ok = chosen === B.cz.answer;
+  document.querySelectorAll("#cz-choices .choice").forEach(c => {
+    if (c.dataset.v === B.cz.answer) c.classList.add("right");
+  });
+  if (!ok) btn.classList.add("wrong");
+
+  const item = B.queue.shift();
+  const fb = $("cz-fb");
+  if (ok) {
+    B.defeated++;
+    B.combo++; B.maxCombo = Math.max(B.maxCombo, B.combo);
+    B.dmg += Math.round(B.atk * (B.combo % 3 === 0 ? 1.8 : 1.1));
+    B.combo % 3 === 0 ? SFX.crit() : SFX.hit();
+    speak(B.cz.en);
+    fb.className = "feedback show ok";
+    fb.innerHTML = `✅ 答對了！<b>${esc(B.cz.answer)}</b>（${esc(B.cz.zh)}）`;
+    const tk = B.token;
+    setTimeout(() => { if (B.token === tk) renderCloze(); }, 950);
+  } else {
+    B.combo = 0;
+    B.mistakes++;
+    if (!B.missed.some(w => w[0] === item.w[0])) B.missed.push(item.w);
+    B.queue.splice(Math.min(B.queue.length, 2), 0, item);
+    SFX.hurt();
+    speak(B.cz.en);
+    fb.className = "feedback show no";
+    fb.innerHTML = `💡 正確答案是 <b>${esc(B.cz.answer)}</b>（原形 ${esc(B.cz.en)}：${esc(B.cz.zh)}）
+      <div style="height:10px"></div><button class="btn full" onclick="renderCloze()">記住了，下一題 ▶</button>`;
+  }
+}
+
+// ---------- 3. 🃏 閃卡暖身（零壓力預習＋拿獎勵） ----------
 function startFlash() {
   B.fl = { flipped: false };
   $("m-info").innerHTML = `點卡片翻面看中文與例句，記熟了就點「✅ 我會了！」`;
@@ -203,7 +293,7 @@ function renderFlash() {
       <button class="speaker small" type="button" onclick="event.stopPropagation();speak('${esc(en).replace(/'/g, "\\'")}')">🔊</button>
       <div class="g-fc-zh" id="g-fc-zh" style="display:none;">${esc(zh)}</div>
       ${sentHtml}
-      <div class="muted" id="g-fc-tip" style="margin-top:12px;">👆 點一下看中文與例句</div>
+      <div class="muted" id="g-fc-tip" style="margin-top:12px;">👆 點一下（或空白鍵）看中文與例句</div>
     </div>
     <div class="row" style="margin-top:14px;">
       <button class="btn ghost" onclick="flashAgain()">🔁 再看一次</button>
@@ -218,7 +308,7 @@ function flipGameCard() {
   $("g-fc-zh").style.display = B.fl.flipped ? "" : "none";
   const sent = $("g-fc-sent");
   if (sent && sent.innerHTML.trim()) sent.style.display = B.fl.flipped ? "" : "none";
-  $("g-fc-tip").textContent = B.fl.flipped ? "👆 再點一下翻回正面" : "👆 點一下看中文與例句";
+  $("g-fc-tip").textContent = B.fl.flipped ? "👆 再點一下翻回正面" : "👆 點一下（或空白鍵）看中文與例句";
 }
 
 function flashAgain() {
@@ -237,7 +327,7 @@ function flashKnow() {
   renderFlash();
 }
 
-// ---------- 3. ✍️ 拼字大師（點方塊或直接打字，漸進提示不扣血） ----------
+// ---------- 4. ✍️ 拼字大師（點方塊或直接打字，修復提示重複字塊 Bug） ----------
 const cleanWord = en => String(en).split("/")[0].replace(/\(.*?\)/g, "").trim();
 
 function startSpell() {
@@ -333,14 +423,25 @@ function spHint() {
   if (B.locked) return;
   const candidates = B.sp.slots.map((s, i) => (s === null || !s.locked) && /[a-zA-Z]/.test(B.sp.chars[i]) ? i : -1).filter(i => i >= 0);
   if (candidates.length === 0) return;
-  // 清掉非鎖定的格，放一個鎖定提示字母
   const pickIdx = candidates.find(i => i > 0) ?? candidates[0];
   const existing = B.sp.slots[pickIdx];
-  if (existing && existing.tile !== undefined) B.sp.tiles[existing.tile].used = false;
+  if (existing && existing.tile !== undefined) {
+    B.sp.tiles[existing.tile].used = false;
+    B.sp.slots[pickIdx] = null;
+  }
   const targetChar = B.sp.chars[pickIdx].toLowerCase();
-  const tile = B.sp.tiles.find(t => !t.used && t.c === targetChar);
+  let tile = B.sp.tiles.find(t => !t.used && t.c === targetChar);
+  // 若該字母已被使用者誤放在其他未鎖定格中，先從該格取回，避免出現重複字母卡死
+  if (!tile) {
+    const wrongSlotIdx = B.sp.slots.findIndex((s, idx) => idx !== pickIdx && s && !s.fixed && !s.locked && s.ch === targetChar);
+    if (wrongSlotIdx >= 0) {
+      const moved = B.sp.slots[wrongSlotIdx];
+      B.sp.slots[wrongSlotIdx] = null;
+      if (moved.tile !== undefined) tile = B.sp.tiles[moved.tile];
+    }
+  }
   if (tile) tile.used = true;
-  B.sp.slots[pickIdx] = { ch: targetChar, locked: true };
+  B.sp.slots[pickIdx] = { ch: targetChar, locked: true, tile: tile ? tile.id : undefined };
   renderSpellTiles();
   if (!B.sp.slots.includes(null)) {
     const built = B.sp.slots.map(s => s.ch).join("");

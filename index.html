@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="英文單字小考">
+<meta name="theme-color" content="#3b82f6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>英文單字小考｜Level 4 &amp; 空中英語</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -18,14 +25,24 @@
     overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
   .app {
-    width: 100%; max-width: 700px;
+    width: 100%; max-width: 720px;
     background: #ffffff; border-radius: 28px;
     box-shadow: 0 20px 60px rgba(51,65,85,.15);
-    padding: 26px 22px 30px;
-    margin: 12px auto; flex-shrink: 0;
+    padding: 24px 22px 30px;
+    margin: 10px auto; flex-shrink: 0;
   }
+  .top-prefs {
+    display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 6px;
+  }
+  .pref-pill {
+    border: 1.5px solid #e2e8f0; background: #f8fafc; color: #475569;
+    padding: 5px 11px; border-radius: 999px; font-size: .8rem; font-weight: 800; cursor: pointer;
+  }
+  .pref-pill.on { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+  .pref-pill:active { transform: scale(.95); }
+
   h1 { font-size: 1.65rem; text-align: center; margin-bottom: 4px; color: #0f172a; }
-  .subtitle { text-align: center; color: #64748b; font-size: .92rem; margin-bottom: 18px; line-height: 1.45; }
+  .subtitle { text-align: center; color: #64748b; font-size: .92rem; margin-bottom: 16px; line-height: 1.45; }
   .screen { display: none; }
   .screen.active { display: block; animation: fadeIn .22s ease-out; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -33,21 +50,21 @@
   /* 遊戲入口橫幅 */
   .hero-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    text-decoration: none; margin: 0 0 20px; padding: 16px 20px; border-radius: 20px;
+    text-decoration: none; margin: 0 0 18px; padding: 16px 20px; border-radius: 20px;
     background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
     color: #fff; box-shadow: 0 10px 24px rgba(239,68,68,.28);
     transition: transform .15s;
   }
   .hero-banner:active { transform: scale(.98); }
-  .hero-banner .hb-title { font-size: 1.2rem; font-weight: 900; }
-  .hero-banner .hb-desc { font-size: .84rem; font-weight: 600; opacity: .94; margin-top: 3px; }
+  .hero-banner .hb-title { font-size: 1.18rem; font-weight: 900; }
+  .hero-banner .hb-desc { font-size: .83rem; font-weight: 600; opacity: .94; margin-top: 3px; }
   .hero-banner .hb-badge {
     background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.45);
     padding: 6px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800; white-space: nowrap;
   }
 
   /* 首頁 */
-  .mode-group { margin-bottom: 20px; }
+  .mode-group { margin-bottom: 18px; }
   .mode-label { font-weight: 800; color: #334155; margin-bottom: 10px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
   .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
@@ -65,7 +82,7 @@
   .mode-btn .txt { text-align: left; }
   .mode-btn .desc { display: block; font-size: .78rem; color: #64748b; font-weight: 500; margin-top: 2px; }
 
-  .count-group { margin-bottom: 20px; }
+  .count-group { margin-bottom: 18px; }
   .count-options { display: flex; gap: 8px; }
   .count-btn {
     flex: 1; padding: 12px 6px; border: 2px solid #e2e8f0; border-radius: 12px;
@@ -73,22 +90,30 @@
   }
   .count-btn.selected { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
 
-  .action-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+  .action-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
   @media (max-width: 460px) { .action-row { grid-template-columns: 1fr; } }
   .study-btn {
-    width: 100%; padding: 17px 14px; border: 2px solid #8b5cf6; border-radius: 16px;
+    width: 100%; padding: 16px 14px; border: 2px solid #8b5cf6; border-radius: 16px;
     background: #f5f3ff; color: #5b21b6;
-    font-size: 1.08rem; font-weight: 800; cursor: pointer;
+    font-size: 1.05rem; font-weight: 800; cursor: pointer;
     box-shadow: 0 6px 16px rgba(139,92,246,.14);
   }
   .study-btn:active { transform: scale(.97); }
   .start-btn {
-    width: 100%; padding: 17px 14px; border: none; border-radius: 16px;
+    width: 100%; padding: 16px 14px; border: none; border-radius: 16px;
     background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff;
     font-size: 1.15rem; font-weight: 800; cursor: pointer;
     box-shadow: 0 8px 20px rgba(59,130,246,.35);
   }
   .start-btn:active { transform: scale(.97); }
+
+  .weak-banner {
+    margin-top: 10px; width: 100%; padding: 13px 16px; border: 2px solid #fbbf24; border-radius: 16px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e;
+    font-size: .98rem; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .weak-banner:active { transform: scale(.98); }
 
   /* 快捷範圍列 */
   .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -100,18 +125,22 @@
   .quick-chip:active { transform: scale(.95); }
 
   /* 測驗 */
-  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
   .progress-text { font-weight: 700; color: #475569; font-size: .95rem; }
   .score-text { font-weight: 800; color: #059669; font-size: .95rem; }
   .quit-mini { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: #475569; font-weight: 700; font-size: .82rem; cursor: pointer; }
+  .star-mini { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #fde68a; background: #fffbeb; color: #b45309; font-weight: 800; font-size: .85rem; cursor: pointer; }
+  .star-mini.on { background: #fef08a; border-color: #f59e0b; color: #92400e; }
   .bar { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
   .bar > div { height: 100%; background: linear-gradient(90deg, #3b82f6, #818cf8); width: 0%; transition: width .3s; }
   .qbox {
+    position: relative;
     text-align: center; background: #f8fafc; border: 2px solid #e2e8f0;
     border-radius: 20px; padding: 24px 18px; margin-bottom: 16px; min-height: 140px;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
   }
-  .qtype-tag { font-size: .82rem; color: #3b82f6; font-weight: 700; background: #dbeafe; padding: 4px 12px; border-radius: 99px; margin-bottom: 12px; }
+  .qbox-top { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .qtype-tag { font-size: .82rem; color: #3b82f6; font-weight: 700; background: #dbeafe; padding: 4px 12px; border-radius: 99px; }
   .qword { font-size: 2rem; font-weight: 800; color: #0f172a; word-break: break-word; line-height: 1.4; }
   .word-img-wrap { display: none; margin-bottom: 10px; }
   .word-img-wrap.show { display: block; }
@@ -152,13 +181,20 @@
   .opt:active { transform: scale(.97); }
   .opt.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
   .opt.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
-  .opt.disabled { pointer-events: none; opacity: .7; }
+  .opt.disabled { pointer-events: none; opacity: .72; }
   .opt.chosen { background: #e0edff; border-color: #2563eb; color: #1d4ed8; box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
 
-  /* 科目測驗 */
-  .subj-passage { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: .98rem; line-height: 1.6; color: #334155; text-align: left; }
+  /* 科目測驗與即時詳解 */
+  .subj-passage { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: .98rem; line-height: 1.65; color: #334155; text-align: left; width: 100%; }
   .subj-image { margin-bottom: 10px; text-align: center; }
   .subj-image img { max-width: 100%; max-height: 240px; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .subj-qtext { font-size: 1.25rem; font-weight: 800; color: #0f172a; line-height: 1.5; text-align: left; width: 100%; }
+  .subj-sol-box {
+    display: none; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
+    font-size: .94rem; line-height: 1.55; text-align: left; font-weight: 600;
+  }
+  .subj-sol-box.show { display: block; }
   .review-item .tag { background: #ede9fe; color: #6d28d9; font-weight: 800; font-size: .82rem; padding: 3px 8px; border-radius: 8px; margin-right: 8px; white-space: nowrap; }
   .review-item .sol { flex-basis: 100%; }
 
@@ -215,6 +251,44 @@
   .fc-btn.know { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.28); }
   .fc-btn:active { transform: scale(.97); }
 
+  /* 單字本 & 搜尋 & 連播 */
+  .wl-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .wl-search {
+    width: 100%; padding: 12px 16px; border: 2px solid #cbd5e1; border-radius: 14px;
+    font-size: 1rem; font-weight: 700; outline: none;
+  }
+  .wl-search:focus { border-color: #3b82f6; }
+  .wl-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .wl-tab {
+    padding: 8px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    background: #f8fafc; font-weight: 800; font-size: .86rem; color: #475569; cursor: pointer;
+  }
+  .wl-tab.on { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .wl-play-btn {
+    margin-left: auto; padding: 8px 14px; border-radius: 999px; border: none;
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    font-weight: 800; font-size: .86rem; cursor: pointer;
+  }
+  .wl-play-btn.playing { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .wl-list { list-style: none; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
+  .wl-item {
+    border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 8px; transition: border-color .2s, background .2s;
+  }
+  .wl-item.active-play { border-color: #10b981; background: #ecfdf5; box-shadow: 0 0 0 3px rgba(16,185,129,.16); }
+  .wl-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .wl-en { font-size: 1.18rem; font-weight: 900; color: #0f172a; }
+  .wl-kk { font-family: 'Times New Roman', serif; color: #64748b; font-size: .95rem; }
+  .wl-unit { font-size: .72rem; font-weight: 800; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 99px; }
+  .wl-zh { color: #1e40af; font-weight: 700; font-size: .96rem; margin-top: 4px; }
+  .wl-sent { color: #475569; font-size: .86rem; margin-top: 6px; line-height: 1.45; border-top: 1px dashed #e2e8f0; padding-top: 6px; }
+  .wl-btns { margin-left: auto; display: flex; gap: 6px; }
+  .wl-icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e2e8f0;
+    background: #fff; cursor: pointer; font-size: .95rem; display: grid; place-items: center;
+  }
+  .wl-icon-btn.starred { background: #fef08a; border-color: #f59e0b; }
+
   /* 結果 */
   .result-score { text-align: center; padding: 20px 0 8px; }
   .big-score { font-size: 3rem; font-weight: 900; color: #0f172a; }
@@ -223,7 +297,7 @@
   .review-title { font-weight: 800; margin-bottom: 10px; color: #334155; }
   .review-list { list-style: none; }
   .review-item {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px;
     padding: 10px 14px; margin-bottom: 8px;
   }
@@ -231,8 +305,13 @@
   .review-item .c { color: #475569; flex: 1.6; font-size: .92rem; }
   .review-item .spk {
     border: none; background: #16a34a; color: #fff; border-radius: 50%;
-    width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; flex: none;
+    width: 36px; height: 36px; font-size: 1.05rem; cursor: pointer; flex: none;
   }
+  .review-item .stbtn {
+    border: 1.5px solid #fde68a; background: #fffbeb; color: #b45309; border-radius: 50%;
+    width: 36px; height: 36px; font-size: 1.05rem; cursor: pointer; flex: none;
+  }
+  .review-item .stbtn.on { background: #fef08a; border-color: #f59e0b; }
   .empty-review { color: #16a34a; font-weight: 700; text-align: center; padding: 14px; }
   .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
   .rbtn {
@@ -241,7 +320,7 @@
   }
   .rbtn.primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
   .rbtn:active { transform: scale(.97); }
-  .footer { text-align: center; color: #94a3b8; font-size: .8rem; margin-top: 16px; }
+  .footer { text-align: center; color: #94a3b8; font-size: .8rem; margin-top: 16px; line-height: 1.5; }
 
   /* 姓名輸入 */
   .name-group { margin-bottom: 18px; }
@@ -251,20 +330,39 @@
     outline: none; background: #ffffff;
   }
   .name-input:focus { border-color: #3b82f6; }
-  .utility-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .utility-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 480px) { .utility-row { grid-template-columns: 1fr; } }
   .records-btn {
-    width: 100%; padding: 14px 10px; border: 2px solid #e2e8f0; border-radius: 16px;
-    background: #f8fafc; font-size: .96rem; font-weight: 700; cursor: pointer; color: #334155;
+    width: 100%; padding: 13px 8px; border: 2px solid #e2e8f0; border-radius: 16px;
+    background: #f8fafc; font-size: .94rem; font-weight: 700; cursor: pointer; color: #334155;
   }
   .records-btn:active { transform: scale(.97); }
 
-  /* 成績紀錄 */
-  .records-header { text-align: center; margin-bottom: 16px; }
+  /* 成績紀錄與統計 */
+  .records-header { text-align: center; margin-bottom: 14px; }
+  .rec-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .rec-stat-box {
+    background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px;
+    padding: 10px 8px; text-align: center;
+  }
+  .rec-stat-box .num { font-size: 1.25rem; font-weight: 900; color: #1d4ed8; }
+  .rec-stat-box .lbl { font-size: .76rem; color: #475569; font-weight: 700; margin-top: 2px; }
+  .top-wrong-box {
+    background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: .86rem;
+  }
+  .tw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tw-chip {
+    background: #fff; border: 1px solid #fdba74; color: #9a3412;
+    padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .8rem; cursor: pointer;
+  }
   .records-list { list-style: none; margin-bottom: 16px; }
   .records-item {
     display: flex; align-items: center; gap: 10px;
     background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 8px;
+    padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
   }
   .records-item .rn { font-weight: 800; flex: 1; color: #0f172a; }
   .records-item .rm { color: #475569; font-size: .85rem; flex: 1.6; }
@@ -298,7 +396,7 @@
   }
 
   /* 範圍選擇 */
-  .range-group { margin-bottom: 20px; }
+  .range-group { margin-bottom: 18px; }
   .range-options { display: flex; flex-direction: column; gap: 8px; }
   .range-category { display: flex; flex-direction: column; gap: 4px; }
   .range-section { border: 2px solid #e2e8f0; border-radius: 16px; padding: 12px;
@@ -339,15 +437,20 @@
 <body>
 <div class="app">
 
+  <div class="top-prefs">
+    <button class="pref-pill" id="rate-toggle-btn" type="button" title="切換英文發音語速">🐇 正常語速</button>
+    <button class="pref-pill on" id="sfx-toggle-btn" type="button" title="切換作答音效">🔔 音效開</button>
+  </div>
+
   <!-- 首頁 -->
   <div class="screen active" id="screen-home">
     <h1>🔤 英文單字小考</h1>
-    <div class="subtitle" id="home-subtitle">Level 4 Unit 05–17 ＋ 11・12月空中英語 ＋ 國中會考五科</div>
+    <div class="subtitle" id="home-subtitle">Level 4 Unit 05–17 ＋ 11・12月空中英語</div>
 
     <a href="game.html" class="hero-banner">
       <div>
-        <div class="hb-title">🐾 單字大冒險（新版好玩遊戲）</div>
-        <div class="hb-desc">閃電配對、無扣血勇者對決、養單字寵物、每日開寶箱！</div>
+        <div class="hb-title">🐾 單字大冒險（闖關＆寵物養成）</div>
+        <div class="hb-desc">閃電配對、例句挑戰、無扣血勇者對決、養寵物拿成就！</div>
       </div>
       <span class="hb-badge">開始玩 ▶</span>
     </a>
@@ -393,6 +496,7 @@
             </div>
           </div>
         </div>
+        <!-- 國中會考暫時隱藏（資料保留於 subjects.js，日後恢復只需取消此區塊與底部 subjects.js 註解，並恢復 app.js 的 JH_UNITS）
         <div class="range-section jh-section">
           <div class="range-section-title">📝 國中會考</div>
           <div class="range-category">
@@ -408,6 +512,7 @@
             </div>
           </div>
         </div>
+        -->
       </div>
     </div>
 
@@ -432,7 +537,7 @@
         </button>
         <button class="mode-btn" data-mode="mixed">
           <span class="icon">🎲</span>
-          <span class="txt">混合四種題型<span class="desc">聽音＋英中＋中英＋句子平均分配</span></span>
+          <span class="txt">混合四種題型<span class="desc">不重複單字、平均分配所選題型</span></span>
         </button>
       </div>
     </div>
@@ -449,7 +554,7 @@
     </div>
 
     <div class="name-group">
-      <div class="mode-label">姓名（自動記住，錯題會加強複習）</div>
+      <div class="mode-label">姓名（自動記住，與遊戲共用錯題＆星號本）</div>
       <input class="name-input" id="name-input" placeholder="輸入姓名…"
              autocomplete="off" autocorrect="off" spellcheck="false">
     </div>
@@ -458,11 +563,35 @@
       <button class="study-btn" id="study-btn">🃏 先背單字（閃卡）</button>
       <button class="start-btn" id="start-btn">開始測驗 ▶</button>
     </div>
+    <button class="weak-banner" id="weak-quiz-btn" type="button" style="display:none;">
+      <span id="weak-quiz-label">🎯 弱點特訓（星號收藏＋常錯單字）</span>
+      <span>立刻特訓 ▶</span>
+    </button>
+
     <div class="utility-row">
-      <button class="records-btn" id="records-btn">📊 成績紀錄</button>
+      <button class="records-btn" id="wordlist-btn">📖 單字本 / 搜尋</button>
+      <button class="records-btn" id="records-btn">📊 成績與統計</button>
       <button class="records-btn" id="qr-btn">📱 掃 QR 分享</button>
     </div>
     <div class="footer">請選擇上方範圍開始複習或測驗</div>
+  </div>
+
+  <!-- 單字本 & 搜尋 & 連播 -->
+  <div class="screen" id="screen-wordlist">
+    <div class="topbar">
+      <span class="progress-text" id="wl-count-text">單字本</span>
+      <button class="quit-mini" id="wl-home-btn">🏠 返回首頁</button>
+    </div>
+    <div class="wl-controls">
+      <input class="wl-search" id="wl-search" type="search" placeholder="🔍 搜尋英文單字或中文意思…" autocomplete="off">
+      <div class="wl-tabs">
+        <button class="wl-tab on" data-wltab="all" type="button">📚 範圍單字</button>
+        <button class="wl-tab" data-wltab="star" type="button" id="wltab-star">⭐ 星號收藏</button>
+        <button class="wl-tab" data-wltab="wrong" type="button" id="wltab-wrong">❌ 常錯單字</button>
+        <button class="wl-play-btn" id="wl-autoplay-btn" type="button">▶️ 連續聽發音</button>
+      </div>
+    </div>
+    <ul class="wl-list" id="wl-list"></ul>
   </div>
 
   <!-- 單字卡預習 -->
@@ -470,7 +599,10 @@
     <div class="topbar">
       <span class="progress-text" id="fc-progress">第 1 / 10 張</span>
       <span class="score-text" id="fc-learned">✅ 已熟記 0</span>
-      <button class="quit-mini" id="fc-home-btn">🏠 返回</button>
+      <div style="display:flex;gap:6px;">
+        <button class="star-mini" id="fc-star-btn" type="button" title="加入星號收藏">☆ 收藏</button>
+        <button class="quit-mini" id="fc-home-btn">🏠 返回</button>
+      </div>
     </div>
     <div class="bar"><div id="fc-bar"></div></div>
 
@@ -481,7 +613,7 @@
         <button class="speak-btn" id="fc-speak-btn" type="button" title="播放發音">🔊</button>
         <div class="fc-zh" id="fc-zh" style="display:none;"></div>
         <div class="fc-sent" id="fc-sent" style="display:none;"></div>
-        <div class="fc-tip" id="fc-tip">👆 點一下卡片翻面看中文與例句</div>
+        <div class="fc-tip" id="fc-tip">👆 點卡片（或按空白鍵）翻面看中文與例句</div>
       </div>
       <div class="fc-actions">
         <button class="fc-btn again" id="fc-again-btn" type="button">🔁 還要再背</button>
@@ -505,12 +637,17 @@
     <div class="topbar">
       <span class="progress-text" id="progress-text"></span>
       <span class="score-text" id="score-text"></span>
-      <button class="quit-mini" id="quiz-quit-btn">🏠 結束</button>
+      <div style="display:flex;gap:6px;">
+        <button class="star-mini" id="quiz-star-btn" type="button" title="加入星號弱點本">☆ 收藏</button>
+        <button class="quit-mini" id="quiz-quit-btn">🏠 結束</button>
+      </div>
     </div>
     <div class="bar"><div id="bar-fill"></div></div>
 
     <div class="qbox">
-      <span class="qtype-tag" id="qtype-tag"></span>
+      <div class="qbox-top">
+        <span class="qtype-tag" id="qtype-tag"></span>
+      </div>
       <div class="word-img-wrap"><img id="word-img" alt="單字圖" class="word-img"></div>
       <div class="qword" id="qword"></div>
       <div class="zh-hint" id="zh-hint"></div>
@@ -529,6 +666,7 @@
     </div>
 
     <div class="feedback" id="feedback"></div>
+    <div class="subj-sol-box" id="subj-sol-box"></div>
     <button class="next-btn" id="next-btn">下一題 ▶</button>
   </div>
 
@@ -538,7 +676,7 @@
       <div class="big-score"><span id="rs-correct">0</span><em> / <span id="rs-total">0</span></em></div>
     </div>
     <div class="result-message" id="rs-message"></div>
-    <div class="review-title" id="review-title">📖 答錯的題目（可點喇叭複習）</div>
+    <div class="review-title" id="review-title">📖 答錯的題目（可點喇叭複習或加 ⭐ 收藏）</div>
     <ul class="review-list" id="review-list"></ul>
     <div class="result-btns">
       <button class="rbtn" id="retry-btn">🔁 再考一次</button>
@@ -549,10 +687,21 @@
   <!-- 成績紀錄 -->
   <div class="screen" id="screen-records">
     <div class="records-header">
-      <h1>📊 成績紀錄</h1>
-      <div class="subtitle">小朋友作答後自動記錄在本機，自動雲端備份</div>
+      <h1>📊 成績與學習統計</h1>
+      <div class="subtitle">小朋友作答後自動記錄在本機，安全合併雲端備份</div>
       <div id="sync-status" style="font-size:.82rem; color:#64748b; margin-top:6px; min-height:18px;"></div>
     </div>
+
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+      <span style="font-weight:800; font-size:.9rem; color:#334155;">👤 篩選學生：</span>
+      <select id="rec-student-filter" style="flex:1; padding:8px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-weight:700; font-size:.92rem; background:#fff;">
+        <option value="">全部學生</option>
+      </select>
+    </div>
+
+    <div class="rec-stats" id="rec-stats"></div>
+    <div class="top-wrong-box" id="top-wrong-box" style="display:none;"></div>
+
     <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:14px;">
       <div style="font-weight:800; color:#334155; font-size:.9rem; margin-bottom:6px;">☁️ 雲端同步（多台 iPad 共用）</div>
       <div style="font-size:.82rem; color:#475569; margin-bottom:8px;">本機同步碼：<code id="sync-code" style="background:#fff; padding:2px 6px; border-radius:6px; border:1px solid #e2e8f0; word-break:break-all;">（尚未建立）</code></div>
@@ -565,7 +714,7 @@
         <input id="sync-input" placeholder="貼上同步碼" style="flex:1; padding:10px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:.9rem;">
         <button class="rbtn primary" id="join-sync-btn" style="padding:10px 14px; font-size:.9rem;">加入</button>
       </div>
-      <div style="font-size:.75rem; color:#94a3b8; margin-top:6px;">💡 同一班級的 iPad 貼上同一同步碼後，成績會自動合併。首次建立後，之後考試會自動備份。</div>
+      <div style="font-size:.75rem; color:#94a3b8; margin-top:6px;">💡 多台 iPad 貼上同一同步碼後，成績會雙向智慧合併（不會覆蓋其他人的紀錄）。</div>
     </div>
     <div style="display:flex; gap:8px; margin-bottom:12px;">
       <button class="rbtn" id="export-btn" style="flex:1;">📤 匯出備份</button>
@@ -613,9 +762,16 @@
   </div>
 
 </div>
-<script src="data.js?v=3"></script>
-<script src="images.js?v=3"></script>
-<script src="subjects.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="images.js?v=4"></script>
+<!-- 國中會考暫時移除，省下 340KB 載入；日後恢復時取消下一行註解：<script src="subjects.js?v=4"></script> -->
+<script src="app.js?v=4"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>

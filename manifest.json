@@ -1,0 +1,19 @@
+{
+  "name": "英文單字小考 & 單字大冒險",
+  "short_name": "單字小考",
+  "description": "高中 Level 4 與空中英語教室單字測驗、閃卡預習、單字本與單字大冒險遊戲，支援離線練習與 iPad 發音。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef2ff",
+  "theme_color": "#3b82f6",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

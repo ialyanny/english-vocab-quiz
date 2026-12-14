@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="單字大冒險">
+<meta name="theme-color" content="#312e81">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>單字大冒險｜單字勇者</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -19,7 +25,7 @@
     padding: max(12px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
     display: flex; justify-content: center;
   }
-  .app { width: 100%; max-width: 700px; }
+  .app { width: 100%; max-width: 720px; }
   .screen { display: none; }
   .screen.active { display: block; animation: fadein .22s ease-out; }
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -30,7 +36,7 @@
   button { font-family: inherit; cursor: pointer; border: none; }
   button:active { transform: scale(.96); }
   .btn {
-    padding: 13px 16px; border-radius: 16px; font-size: 1.02rem; font-weight: 800; color: #fff;
+    padding: 13px 14px; border-radius: 16px; font-size: 1rem; font-weight: 800; color: #fff;
     background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 5px 0 #4338ca;
   }
   .btn.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 5px 0 #b45309; color: #451a03; }
@@ -42,19 +48,19 @@
   input[type=text]:focus { border-color: var(--accent); }
 
   /* 頂部狀態列 */
-  .hud { display: flex; align-items: center; gap: 10px; color: #fff; margin-bottom: 12px; }
-  .hud .hero-mini { font-size: 1.9rem; background: #fff2; border-radius: 14px; width: 50px; height: 50px; display: grid; place-items: center; flex: none; }
-  .hud .who { flex: 1; min-width: 0; }
+  .hud { display: flex; align-items: center; gap: 8px; color: #fff; margin-bottom: 12px; flex-wrap: wrap; }
+  .hud .hero-mini { font-size: 1.9rem; background: #fff2; border-radius: 14px; width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+  .hud .who { flex: 1; min-width: 120px; }
   .hud .who b { font-size: 1.05rem; }
   .xpbar { height: 8px; background: #fff3; border-radius: 4px; margin-top: 4px; overflow: hidden; }
   .xpbar i { display: block; height: 100%; background: #34d399; transition: width .3s; }
-  .pill { background: #0004; color: #fde68a; padding: 6px 10px; border-radius: 999px; font-weight: 800; white-space: nowrap; font-size: .9rem; }
-  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .pill { background: #0004; color: #fde68a; padding: 6px 10px; border-radius: 999px; font-weight: 800; white-space: nowrap; font-size: .88rem; }
+  .pill-btn { background: rgba(255,255,255,.16); color: #fff; padding: 6px 10px; border-radius: 999px; font-weight: 800; font-size: .85rem; }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 440px) { .nav { grid-template-columns: 1fr 1fr; } .nav button:last-child { grid-column: 1 / -1; } }
 
   /* 寵物 + 每日任務面板 */
-  .companion-bar {
-    display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; margin-bottom: 14px;
-  }
+  .companion-bar { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; margin-bottom: 14px; }
   @media (max-width: 520px) { .companion-bar { grid-template-columns: 1fr; } }
   .pet-card, .daily-card {
     background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.22);
@@ -101,13 +107,13 @@
   .mode-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   @media (max-width: 480px) { .mode-pick-grid { grid-template-columns: 1fr; } }
   .mp-card {
-    border: 2.5px solid #e2e8f0; border-radius: 18px; padding: 14px 12px; background: #f8fafc;
+    border: 2.5px solid #e2e8f0; border-radius: 18px; padding: 13px 12px; background: #f8fafc;
     text-align: left; display: flex; gap: 10px; align-items: center; color: var(--ink);
   }
   .mp-card.hot { border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
-  .mp-card .mp-e { font-size: 2rem; flex: none; }
-  .mp-card .mp-t { font-weight: 900; font-size: 1rem; }
-  .mp-card .mp-d { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .mp-card .mp-e { font-size: 1.9rem; flex: none; }
+  .mp-card .mp-t { font-weight: 900; font-size: .98rem; }
+  .mp-card .mp-d { font-size: .76rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 
   /* 戰鬥（勇者對決） */
   .arena { background: linear-gradient(#7dd3fc, #bbf7d0); border-radius: 24px; padding: 14px 16px 10px; margin-bottom: 12px; position: relative; overflow: hidden; }
@@ -141,8 +147,9 @@
   .qtype { color: var(--muted); font-size: .9rem; font-weight: 700; margin-bottom: 6px; }
   .qmain { font-size: 1.9rem; font-weight: 900; margin-bottom: 4px; word-break: break-word; }
   .qmain.zh { font-size: 1.4rem; }
-  .qsent { font-size: 1.15rem; line-height: 1.6; margin-bottom: 6px; }
-  .qsub { color: var(--muted); margin-bottom: 12px; min-height: 1.2em; }
+  .qsent { font-size: 1.2rem; line-height: 1.6; margin-bottom: 8px; font-weight: 800; color: #0f172a; }
+  .qsent b { color: #2563eb; text-decoration: underline; text-underline-offset: 4px; }
+  .qsub { color: var(--muted); margin-bottom: 12px; min-height: 1.2em; font-weight: 600; }
   .speaker { font-size: 2.5rem; background: #eef2ff; width: 78px; height: 78px; border-radius: 50%; margin: 4px auto 12px; display: grid; place-items: center; }
   .speaker.small { width: 54px; height: 54px; font-size: 1.5rem; margin: 2px auto 10px; }
   .choices { display: grid; gap: 10px; }
@@ -184,7 +191,7 @@
   .g-fc-zh { font-size: 1.5rem; font-weight: 900; color: #1d4ed8; margin-top: 10px; }
   .g-fc-sent { margin-top: 12px; padding: 10px 12px; background: #fff; border-radius: 12px; border: 1.5px solid #e2e8f0; font-size: .95rem; width: 100%; }
 
-  /* 拼字大師（方塊＋鍵盤雙支援） */
+  /* 拼字大師 */
   .sc-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
   .sc-slot { width: 38px; height: 46px; border-radius: 10px; border: 3px dashed #a5b4fc; background: #f8fafc; font-size: 1.35rem; font-weight: 900; color: var(--ink); }
   .sc-slot.filled { border-style: solid; background: #eef2ff; }
@@ -212,7 +219,7 @@
   .missed { text-align: left; background: #fef2f2; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: .95rem; }
   .missed div { padding: 3px 0; }
 
-  /* 背包 / 商店 / Modal */
+  /* 背包 / 商店 / 成就 */
   .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
   .slot { background: #f1f5f9; border-radius: 14px; padding: 8px 4px; text-align: center; font-size: .75rem; color: var(--muted); border: 3px solid #e2e8f0; }
   .slot .se { font-size: 2rem; display: block; min-height: 2.4rem; }
@@ -229,6 +236,18 @@
   .muted { color: var(--muted); font-size: .9rem; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
+
+  .ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .ach-grid { grid-template-columns: 1fr; } }
+  .ach-card {
+    border: 2.5px solid #e2e8f0; border-radius: 16px; padding: 12px; background: #f8fafc;
+    display: flex; align-items: center; gap: 10px; text-align: left;
+  }
+  .ach-card.done { border-color: #fbbf24; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+  .ach-card .ae { font-size: 2.1rem; flex: none; }
+  .ach-card.locked .ae { filter: grayscale(1) opacity(.4); }
+  .ach-card .at { font-weight: 900; font-size: .96rem; color: #0f172a; }
+  .ach-card .ad { font-size: .78rem; color: var(--muted); margin-top: 2px; }
 
   .modal { position: fixed; inset: 0; background: #0009; display: none; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
   .modal.show { display: flex; animation: fadein .2s; }
@@ -256,7 +275,7 @@
       <input type="text" id="login-name" placeholder="輸入名字" maxlength="12" autocomplete="off">
       <div style="height:12px"></div>
       <button class="btn full" onclick="login()">出發冒險 ▶</button>
-      <p class="muted" style="margin-top:10px">與一般考試共用姓名，接續之前的金幣與裝備進度。</p>
+      <p class="muted" style="margin-top:10px">與一般考試共用姓名，接續之前的金幣、錯題與星號本。</p>
     </div>
   </div>
 
@@ -267,6 +286,7 @@
     <div class="nav">
       <button class="btn gold" onclick="openBag()">🎒 背包裝備</button>
       <button class="btn ghost" onclick="openShop()">🏪 寶箱商店</button>
+      <button class="btn green" onclick="openAch()">🏆 成就徽章</button>
     </div>
     <div id="islands"></div>
     <p class="muted" style="color:#c7d2fe;text-align:center;margin:10px 0">
@@ -296,7 +316,7 @@
     <div class="card qcard" id="b-q"></div>
   </div>
 
-  <!-- 輕鬆遊戲區（閃電配對 / 閃卡暖身 / 拼字大師） -->
+  <!-- 輕鬆遊戲區（閃電配對 / 例句挑戰 / 閃卡暖身 / 拼字大師） -->
   <div class="screen" id="s-mini">
     <div class="mini-head">
       <span id="m-hearts" class="pill"></span>
@@ -326,6 +346,15 @@
       <p class="muted" style="margin-bottom:10px">點一下就能穿上，再點一次脫下。攻擊越高，打怪扣血越痛！</p>
       <div class="items" id="bag-items"></div>
     </div>
+    <div class="card">
+      <h2>💾 進度備份（換裝置可用）</h2>
+      <p class="muted" style="margin-bottom:10px">可將目前的等級、寵物、裝備與星星匯出成檔案保存。</p>
+      <div class="row">
+        <button class="btn ghost" onclick="exportGameSave()">📤 匯出存檔</button>
+        <button class="btn ghost" onclick="document.getElementById('game-import-file').click()">📥 匯入存檔</button>
+        <input type="file" id="game-import-file" accept=".json" style="display:none" onchange="importGameSave(event)">
+      </div>
+    </div>
     <button class="btn full" onclick="showMap()">← 回到地圖</button>
   </div>
 
@@ -342,6 +371,16 @@
     <div class="card">
       <h2>📊 掉寶機率</h2>
       <div id="shop-odds" class="muted"></div>
+    </div>
+    <button class="btn full" onclick="showMap()">← 回到地圖</button>
+  </div>
+
+  <!-- 成就徽章 -->
+  <div class="screen" id="s-ach">
+    <div class="card">
+      <h2>🏆 勇者成就館 <span class="muted" id="ach-count"></span></h2>
+      <p class="muted" style="margin-bottom:12px">每解鎖一個新成就，自動獎勵 💰 +50 金幣！</p>
+      <div class="ach-grid" id="ach-grid"></div>
     </div>
     <button class="btn full" onclick="showMap()">← 回到地圖</button>
   </div>
@@ -369,8 +408,15 @@
   </div>
 </div>
 
-<script src="data.js?v=3"></script>
-<script src="game-modes.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="game-modes.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>

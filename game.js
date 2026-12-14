@@ -1,5 +1,5 @@
 "use strict";
-// ===== 單字大冒險：自由闖關 + 寵物養成 + 無挫敗勇者對決 =====
+// ===== 單字大冒險：自由闖關 + 寵物養成 + 例句挑戰 + 成就徽章 =====
 
 const $ = id => document.getElementById(id);
 const rand = n => Math.floor(Math.random() * n);
@@ -97,6 +97,18 @@ const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const STAT_NAMES = { atk: "⚔️ 攻擊", shield: "🛡️ 能量護盾", scroll: "📜 提示卷軸", luck: "🍀 幸運" };
 const statText = s => Object.entries(s).filter(([k]) => STAT_NAMES[k]).map(([k, v]) => `${STAT_NAMES[k].split(" ")[0]}+${v}`).join(" ");
 
+// ---------- 成就徽章（每個解鎖獎勵 +50 金幣） ----------
+const ACHIEVEMENTS = [
+  { id: "first_win",   e: "🐣", n: "初試啼聲",   d: "完成第 1 次單字闖關",          check: () => Object.keys(P.stars || {}).length >= 1 },
+  { id: "combo_10",    e: "🔥", n: "連擊大師",   d: "單局達成 8 連擊以上",          check: ctx => ctx && ctx.maxCombo >= 8 },
+  { id: "zap_3star",   e: "⚡", n: "閃電快手",   d: "在閃電配對拿到 3 顆星",        check: ctx => ctx && ctx.kind === "zap" && ctx.stars === 3 },
+  { id: "cloze_win",   e: "📝", n: "語感達人",   d: "完成 1 次例句挑戰模式",        check: ctx => ctx && ctx.kind === "cloze" },
+  { id: "boss_win",    e: "👑", n: "魔王剋星",   d: "完成任一隨機或整月總挑戰",      check: ctx => ctx && ctx.boss },
+  { id: "revenge_win", e: "🧠", n: "復仇成功",   d: "完成 1 次錯題／星號複習關",     check: ctx => ctx && ctx.revenge },
+  { id: "pet_lv2",     e: "🐉", n: "進化夥伴",   d: "將寵物養成進化到 Lv.2 以上",    check: () => petStage(P.pet.xp) >= 1 },
+  { id: "gear_6",      e: "💎", n: "裝備收藏家", d: "收集滿 6 件不同的裝備",         check: () => (P.items || []).length >= 6 },
+];
+
 // ---------- 存檔 ----------
 const SAVE_PREFIX = "wordhero_";
 const LAST_KEY = "wordhero_last";
@@ -108,7 +120,8 @@ function newSave(name) {
     streak: { last: "", n: 0 }, wrong: {},
     pet: { type: "dragon", xp: 0 },
     daily: { date: "", count: 0, claimed: false },
-    pity: 0
+    pity: 0,
+    ach: []
   };
 }
 function load(name) {
@@ -119,6 +132,7 @@ function load(name) {
       const merged = Object.assign(base, d);
       merged.pet = Object.assign(base.pet, d.pet || {});
       merged.daily = Object.assign(base.daily, d.daily || {});
+      merged.ach = Array.isArray(d.ach) ? d.ach : [];
       return merged;
     }
   } catch (e) {}
@@ -130,6 +144,19 @@ function save() {
     localStorage.setItem(LAST_KEY, P.name);
     localStorage.setItem("vocab_last_name", P.name);
   } catch (e) {}
+}
+
+function checkAchievements(ctx) {
+  P.ach = P.ach || [];
+  const newly = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (!P.ach.includes(a.id) && a.check(ctx)) {
+      P.ach.push(a.id);
+      P.gold += 50;
+      newly.push(a);
+    }
+  });
+  return newly;
 }
 
 function stats() {
@@ -147,16 +174,33 @@ function syncDaily() {
   if (!P.daily || P.daily.date !== t) P.daily = { date: t, count: 0, claimed: false };
 }
 
-// ---------- 音效 / 發音 ----------
+// ---------- 音效 / 發音（與主測驗站共用偏好設定） ----------
 let AC = null;
+let sfxOn = true;
+let speechRate = 0.85;
+try {
+  const savedSfx = localStorage.getItem("vocab_sfx_on");
+  if (savedSfx !== null) sfxOn = savedSfx !== "0";
+  const savedRate = parseFloat(localStorage.getItem("vocab_speech_rate"));
+  if (savedRate === 0.72 || savedRate === 0.85) speechRate = savedRate;
+} catch (e) {}
+
+function toggleGameSfx() {
+  sfxOn = !sfxOn;
+  try { localStorage.setItem("vocab_sfx_on", sfxOn ? "1" : "0"); } catch (e) {}
+  if (P) renderHud();
+  toast(sfxOn ? "🔔 音效已開啟" : "🔕 音效已靜音（點喇叭仍可發音）");
+}
+
 function beep(notes) {
+  if (!sfxOn) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     let t = AC.currentTime;
     notes.forEach(([f, d, type]) => {
       const o = AC.createOscillator(), g = AC.createGain();
       o.type = type || "square"; o.frequency.value = f;
-      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
       o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); t += d * .8;
     });
   } catch (e) {}
@@ -176,7 +220,7 @@ function speak(text) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = .85;
+  u.lang = "en-US"; u.rate = speechRate;
   const v = pickVoice(); if (v) u.voice = v;
   setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, 50);
 }
@@ -184,14 +228,14 @@ if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000);
 }
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
   window.scrollTo(0, 0);
 }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // ---------- 登入 ----------
 function login() {
@@ -201,14 +245,39 @@ function login() {
 }
 function logout() { P = null; $("login-name").value = ""; show("s-login"); }
 
-// ---------- 關卡資料（全面解鎖，自由選） ----------
+// ---------- 關卡資料 & 跨模式錯題/星號整合 ----------
 function secWords(id) { return SEC[id].words; }
 function stageCount(id) { return SEC[id].final ? 0 : Math.ceil(secWords(id).length / STAGE_SIZE); }
 function stageWords(id, idx) { return secWords(id).slice(idx * STAGE_SIZE, (idx + 1) * STAGE_SIZE); }
 const sKey = (id, idx) => `${id}-${idx}`;
 
+function getExternalWeakSet() {
+  const weak = new Set();
+  if (!P || !P.name) return weak;
+  try {
+    const stars = JSON.parse(localStorage.getItem("vocab_stars_" + P.name)) || [];
+    stars.forEach(en => weak.add(en));
+  } catch (e) {}
+  try {
+    const recs = JSON.parse(localStorage.getItem("vocab_quiz_records")) || [];
+    const correct = JSON.parse(localStorage.getItem("correct_" + P.name)) || {};
+    const wCount = {};
+    recs.forEach(r => {
+      if (r.name !== P.name || !Array.isArray(r.wrong)) return;
+      r.wrong.forEach(w => {
+        if (w.type !== "subject" && w.base) wCount[w.base] = (wCount[w.base] || 0) + 1;
+      });
+    });
+    for (const [en, cnt] of Object.entries(wCount)) {
+      if (cnt - Math.floor((correct[en] || 0) / 3) > 0) weak.add(en);
+    }
+  } catch (e) {}
+  return weak;
+}
+
 function unitWrongWords(id) {
-  return secWords(id).filter(w => (P.wrong[w[0]] || 0) > 0);
+  const extWeak = getExternalWeakSet();
+  return secWords(id).filter(w => (P.wrong[w[0]] || 0) > 0 || extWeak.has(w[0]));
 }
 
 // ---------- 地圖 ----------
@@ -220,7 +289,8 @@ function renderHud() {
     <div class="who"><b>${esc(P.name)}</b> <span style="opacity:.8">Lv.${P.lvl}・⚔️${stats().atk}</span>
       <div class="xpbar"><i style="width:${Math.min(100, P.xp / need * 100)}%"></i></div></div>
     <span class="pill">🔥 ${st} 天</span>
-    <span class="pill">💰 ${P.gold}</span>`;
+    <span class="pill">💰 ${P.gold}</span>
+    <button class="pill-btn" onclick="toggleGameSfx()" title="切換音效">${sfxOn ? "🔔" : "🔕"}</button>`;
   renderCompanion();
 }
 
@@ -286,6 +356,7 @@ function claimDaily() {
   P.gold += 80;
   const it = rollItem(stats().luck + 1, "rare");
   const note = grantItem(it);
+  checkAchievements(null);
   save();
   SFX.loot();
   renderHud();
@@ -322,7 +393,7 @@ function showMap() {
 
     const wrongs = unitWrongWords(sec.id);
     if (wrongs.length > 0 && !sec.final) {
-      html += `<button class="stage revenge" onclick="openModePicker('${sec.id}','R')">
+      html += `<button class="stage revenge" onclick="openModePicker('${sec.id}','R')" title="複習考試與遊戲中的錯題及星號收藏">
         <span>🔥 複習</span><span class="st">${wrongs.length}字</span></button>`;
     }
 
@@ -344,7 +415,7 @@ let pendingPick = null;
 function openModePicker(unit, idx) {
   pendingPick = { unit, idx };
   const sec = SEC[unit];
-  const label = idx === "B" ? (sec.final ? "整月總複習" : "隨機 10 題") : idx === "R" ? "錯題復仇" : `第 ${idx + 1} 關`;
+  const label = idx === "B" ? (sec.final ? "整月總複習" : "隨機 10 題") : idx === "R" ? "弱點＆錯題複習" : `第 ${idx + 1} 關`;
   $("mm-title").textContent = `${sec.label}・${label}`;
   $("mm-sub").textContent = "選一個最喜歡的模式開始玩！";
   $("mm-grid").innerHTML = PLAY_MODES.map(m => `
@@ -424,7 +495,7 @@ function renderArena() {
 function distractors(field, correct, n) {
   const pool = [...new Set(secWords(B.unit).map(w => w[field]).filter(x => x !== correct))];
   if (pool.length < n) {
-    B.sec.units.forEach(u => WORDS_BY_UNIT[u].forEach(w => { if (w[field] !== correct && !pool.includes(w[field])) pool.push(w[field]); }));
+    B.sec.units.forEach(u => (WORDS_BY_UNIT[u] || []).forEach(w => { if (w[field] !== correct && !pool.includes(w[field])) pool.push(w[field]); }));
   }
   if (pool.length < n && typeof WORDS !== "undefined") {
     for (const w of shuffle(WORDS)) {
@@ -437,14 +508,29 @@ function distractors(field, correct, n) {
   return sample(pool, n);
 }
 
+// 跨單元查找例句（延伸單元自動回退至主單元與全庫，讓閃卡與例句挑戰皆能顯示完整例句）
 function findSentence(en) {
-  const list = typeof SENTENCES_BY_UNIT === "undefined" ? [] : B.sec.units.flatMap(u => SENTENCES_BY_UNIT[u] || []);
-  return list.find(s => s.base === en || s.blank === en);
+  if (typeof SENTENCES_BY_UNIT === "undefined") return null;
+  for (const u of B.sec.units) {
+    const f = (SENTENCES_BY_UNIT[u] || []).find(s => s.base === en || s.blank === en);
+    if (f) return f;
+    const baseU = u.replace(/-ext$/, "");
+    if (baseU !== u) {
+      const fb = (SENTENCES_BY_UNIT[baseU] || []).find(s => s.base === en || s.blank === en);
+      if (fb) return fb;
+    }
+  }
+  if (typeof SENTENCES !== "undefined") {
+    return SENTENCES.find(s => s.base === en || s.blank === en) || null;
+  }
+  return null;
 }
 
+// 跨單元查找 KK 音標
 function kk(en) {
   if (typeof KK_BY_UNIT === "undefined") return "";
   for (const u of B.sec.units) if (KK_BY_UNIT[u] && KK_BY_UNIT[u][en]) return KK_BY_UNIT[u][en];
+  for (const u in KK_BY_UNIT) if (KK_BY_UNIT[u][en]) return KK_BY_UNIT[u][en];
   return "";
 }
 
@@ -453,7 +539,6 @@ function nextQuestion() {
   B.locked = false;
   const item = B.queue[0];
   const [en, zh] = item.w;
-  // 勇者對決以流暢四選一為主（英中 / 中英 / 聽音），節奏明快不卡關
   const types = ["en2zh", "zh2en", "listen"].filter(t => t !== item.lastType);
   const type = types[rand(types.length)];
   item.lastType = type;
@@ -462,7 +547,7 @@ function nextQuestion() {
   const box = $("b-q");
   const tools = `<div class="tools">
       <button class="btn ghost" id="b-scroll" onclick="useScroll()" ${B.scrolls ? "" : "disabled"}>📜 提示 ×${B.scrolls}</button>
-      <span class="muted">${B.defeated + 1} / ${B.total}</span></div>
+      <span class="muted">${B.defeated + 1} / ${B.total}（鍵盤 1~4）</span></div>
     <div class="feedback" id="b-fb"></div>`;
 
   const isZh = type === "en2zh";
@@ -475,8 +560,8 @@ function nextQuestion() {
   if (type === "zh2en") head = `<div class="qtype">選出正確的英文</div><div class="qmain zh">${esc(zh)}</div><div class="qsub"></div>`;
   if (type === "listen") head = `<div class="qtype">聽聽看，是哪個單字？</div><button class="speaker" onclick="speak(B.q.en)">🔊</button>`;
 
-  box.innerHTML = head + `<div class="choices">${opts.map(o =>
-    `<button class="choice" data-v="${esc(o)}" onclick="pick(this)">${esc(o)}</button>`).join("")}</div>` + tools;
+  box.innerHTML = head + `<div class="choices">${opts.map((o, i) =>
+    `<button class="choice" data-v="${esc(o)}" onclick="pick(this)">${i + 1}. ${esc(o)}</button>`).join("")}</div>` + tools;
   if (type !== "zh2en") speak(en);
 
   if (B.eye > 0) {
@@ -495,7 +580,7 @@ function typedOk(input, answer) {
 function pick(btn) {
   if (B.locked) return;
   const ok = btn.dataset.v === B.q.answer;
-  document.querySelectorAll(".choice").forEach(c => {
+  document.querySelectorAll("#b-q .choice").forEach(c => {
     if (c.dataset.v === B.q.answer) c.classList.add("right");
   });
   if (!ok) btn.classList.add("wrong");
@@ -507,7 +592,7 @@ function useScroll() {
   B.scrolls--;
   $("b-scroll").textContent = `📜 提示 ×${B.scrolls}`;
   $("b-scroll").disabled = true;
-  const choices = [...document.querySelectorAll(".choice:not(.gone)")].filter(c => c.dataset.v !== B.q.answer);
+  const choices = [...document.querySelectorAll("#b-q .choice:not(.gone)")].filter(c => c.dataset.v !== B.q.answer);
   if (choices.length) shuffle(choices).slice(0, 2).forEach(c => c.classList.add("gone"));
 }
 
@@ -555,7 +640,6 @@ function resolve(ok) {
     B.mistakes++;
     item.tries++;
     if (!B.missed.some(w => w[0] === item.w[0])) B.missed.push(item.w);
-    // 怪物退回隊伍後面 2 格，不死亡、等一下再復仇！
     B.queue.splice(Math.min(B.queue.length, 2 + rand(2)), 0, item);
     hero.classList.remove("hurt"); void hero.offsetWidth; hero.classList.add("hurt");
     let note = "";
@@ -565,21 +649,67 @@ function resolve(ok) {
     speak(B.q.en);
     fb.className = "feedback show no";
     fb.innerHTML = `💡 ${note}<br>正確答案：<b>${esc(B.q.en)}</b> = ${esc(B.q.zh)}
-      <div style="height:10px"></div><button class="btn full" onclick="nextQuestion()">記住了，繼續戰鬥 ▶</button>`;
+      <div style="height:10px"></div><button class="btn full" id="b-continue-btn" onclick="nextQuestion()">記住了，繼續戰鬥 ▶（Enter）</button>`;
     renderArena();
   }
 }
 
 function quitBattle() {
   if (confirm("確定要離開這一關回到地圖嗎？")) {
-    B.token++;
+    if (B) B.token++;
     try { speechSynthesis.cancel(); } catch (e) {}
     $("skill-modal").classList.remove("show");
     showMap();
   }
 }
 
-// ---------- 結算 & 掉寶（含保底機制） ----------
+// 鍵盤快捷鍵（勇者對決 / 例句挑戰 1~4 作答、Enter 繼續；閃卡暖身 空白鍵翻面、左右鍵分類）
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+  if ($("s-battle").classList.contains("active") && B) {
+    if (e.key === "Enter" && $("b-continue-btn")) {
+      e.preventDefault();
+      nextQuestion();
+      return;
+    }
+    if (!B.locked) {
+      const k = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+      if (k !== undefined) {
+        const opts = document.querySelectorAll("#b-q .choice:not(.gone)");
+        if (opts[k]) { e.preventDefault(); opts[k].click(); }
+      }
+    }
+    return;
+  }
+
+  if ($("s-mini").classList.contains("active") && B) {
+    if (B.kind === "cloze") {
+      if (e.key === "Enter" && B.locked && document.querySelector("#cz-fb button")) {
+        e.preventDefault();
+        renderCloze();
+        return;
+      }
+      if (!B.locked) {
+        const k = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+        if (k !== undefined) {
+          const opts = document.querySelectorAll("#cz-choices .choice");
+          if (opts[k]) { e.preventDefault(); opts[k].click(); }
+        }
+      }
+    } else if (B.kind === "flash") {
+      if (e.key === " ") { e.preventDefault(); flipGameCard(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); flashAgain(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); flashKnow(); }
+    } else if (B.kind === "spell" && e.key === "Enter" && B.locked && document.querySelector("#sp-fb button")) {
+      e.preventDefault();
+      renderSpell();
+    }
+  }
+});
+
+// ---------- 結算 & 掉寶（含保底機制與成就檢測） ----------
 function rollItem(luck, minRarity) {
   const unowned = ITEMS.filter(i => !P.items.includes(i.id));
   if (P.pity >= 2 && unowned.length > 0) {
@@ -623,27 +753,38 @@ function addXp(n) {
 }
 
 function endBattle() {
-  const key = sKey(B.unit, B.idx === "R" ? "B" : B.idx);
   const missedHtml = B.missed.length ? `<div class="missed"><b>📝 這次可以再聽一次的單字：</b>${B.missed.map(w =>
     `<div>🔊 <a href="#" onclick="speak('${esc(w[0]).replace(/'/g, "\\'")}');return false"><b>${esc(w[0])}</b></a> ${esc(w[1])}</div>`).join("")}</div>` : "";
   B.missed.forEach(w => { P.wrong[w[0]] = (P.wrong[w[0]] || 0) + 1; });
-  // 本關做對的字從錯題裡扣減
+
+  // 復仇關做對的字：同步消減遊戲錯題與主測驗錯題權重
   const missedSet = new Set(B.missed.map(w => w[0]));
   if (B.revenge) {
-    secWords(B.unit).forEach(w => { if (!missedSet.has(w[0]) && P.wrong[w[0]]) delete P.wrong[w[0]]; });
+    let cMap = {};
+    try { cMap = JSON.parse(localStorage.getItem("correct_" + P.name)) || {}; } catch (e) {}
+    secWords(B.unit).forEach(w => {
+      if (!missedSet.has(w[0])) {
+        if (P.wrong[w[0]]) delete P.wrong[w[0]];
+        cMap[w[0]] = (cMap[w[0]] || 0) + 3;
+      }
+    });
+    try { localStorage.setItem("correct_" + P.name, JSON.stringify(cMap)); } catch (e) {}
   }
 
   const stars = B.mistakes === 0 ? 3 : B.mistakes <= 2 ? 2 : 1;
-  const prev = P.stars[key] || 0;
-  const first = !prev;
-  if (B.idx !== "R") P.stars[key] = Math.max(prev, stars);
+  let first = false;
+  if (!B.revenge) {
+    const key = sKey(B.unit, B.idx);
+    const prev = P.stars[key] || 0;
+    first = !prev;
+    P.stars[key] = Math.max(prev, stars);
+  }
 
   const gold = Math.round((Math.round(B.dmg / 6) + stars * 12 + (B.boss ? 50 : 0) + (first ? 25 : 0)) * B.goldMul);
   P.gold += gold;
   const gainedXp = B.defeated * 10 + stars * 10;
   const ups = addXp(gainedXp);
 
-  // 寵物經驗 & 每日目標
   const oldPetStage = petStage(P.pet.xp);
   const petGain = B.defeated * 5;
   P.pet.xp += petGain;
@@ -654,6 +795,8 @@ function endBattle() {
   P.daily.count += B.defeated;
   if (P.streak.last !== today()) { P.streak.n = isYesterday(P.streak.last) ? P.streak.n + 1 : 1; P.streak.last = today(); }
 
+  const newAchs = checkAchievements({ kind: B.kind, stars, maxCombo: B.maxCombo, boss: B.boss, revenge: B.revenge });
+
   const dropChest = first || B.boss || B.chestSure || stars === 3 || Math.random() < .6;
   let chest = null;
   if (dropChest) chest = rollItem(B.luck + (stars === 3 ? 1 : 0), B.boss ? "rare" : "common");
@@ -663,8 +806,14 @@ function endBattle() {
   B.pendingChest = chest;
 
   const petInfo = PETS[P.pet.type] || PETS.dragon;
+  const achBanner = newAchs.length
+    ? `<div style="background:#fef3c7;border:2px solid #fbbf24;border-radius:14px;padding:10px;margin:10px 0;font-weight:800;color:#92400e;">
+        🏆 解鎖新成就：${newAchs.map(a => `${a.e} ${a.n}（💰+50）`).join("、")}！
+      </div>`
+    : "";
+
   $("result-body").innerHTML = `<div class="big">${B.boss ? "👑" : "🎉"}</div>
-    <h2>${B.boss ? `${B.sec.label} 挑戰完成！` : "太棒了，過關！"}</h2>
+    <h2>${B.boss ? `${B.sec.label} 挑戰完成！` : B.revenge ? "🔥 復仇特訓完成！" : "太棒了，過關！"}</h2>
     <div class="stars">${[1, 2, 3].map(i => `<span class="${i <= stars ? "" : "off"}">⭐</span>`).join("")}</div>
     <p class="muted">${stars === 3 ? "完美！一題都沒錯！" : stars === 2 ? "很棒！只錯了一點點" : "完成挑戰！下次拼三星！"}・最高 ${B.maxCombo} 連擊</p>
     <div class="rewards">
@@ -674,6 +823,7 @@ function endBattle() {
       ${ups ? `<span style="color:#16a34a">🆙 升到 Lv.${P.lvl}！</span>` : ""}
       ${petEvolved ? `<span style="color:#d97706">🌟 ${petInfo.name} 進化成 Lv.${newPetStage + 1}！</span>` : ""}
     </div>
+    ${achBanner}
     ${missedHtml}
     <div id="chest-area">${chest ? `<div class="chest wiggle" onclick="openChest()">🎁</div><p class="muted">點寶箱打開！</p>` : `<p class="muted">再接再厲，三星過關必掉寶箱喔！</p>`}</div>
     <div class="row" style="margin-top:14px">
@@ -694,11 +844,14 @@ function nextStageBtn() {
 function openChest() {
   const it = B.pendingChest; if (!it) return;
   B.pendingChest = null;
-  const note = grantItem(it); save(); SFX.loot();
+  const note = grantItem(it);
+  const newAchs = checkAchievements(null);
+  save(); SFX.loot();
   $("chest-area").innerHTML = lootHtml(it, note);
+  if (newAchs.length) toast(`🏆 解鎖成就：${newAchs[0].n}（💰+50）`);
 }
 
-// ---------- 背包 ----------
+// ---------- 背包 & 存檔備份 ----------
 function openBag() {
   const S = stats();
   $("bag-slots").innerHTML = Object.entries(SLOTS).map(([k, n]) => {
@@ -710,13 +863,44 @@ function openBag() {
   const owned = ITEMS.filter(i => P.items.includes(i.id)).sort((a, b) => rarityRank(b.r) - rarityRank(a.r));
   $("bag-items").innerHTML = owned.length ? owned.map(it => `<button class="item r-${it.r} ${P.eq[it.slot] === it.id ? "eq" : ""}" onclick="toggleEquip('${it.id}')">
       <span class="ie">${it.e}</span><span><div class="in">${it.n}</div><div class="is t-${it.r}">${RARITY[it.r].name}・${SLOTS[it.slot]}${P.eq[it.slot] === it.id ? "・裝備中" : ""}</div><div class="is">${statText(it.s)}</div></span></button>`).join("")
-    : `<p class="muted">還沒有裝備，快去玩閃電配對拿寶箱吧！</p>`;
+    : `<p class="muted" style="grid-column:1/-1;text-align:center;padding:12px 0;">還沒有裝備，快去玩閃電配對拿寶箱吧！</p>`;
   show("s-bag");
 }
 function toggleEquip(id) {
   const it = ITEM[id];
   if (P.eq[it.slot] === id) delete P.eq[it.slot]; else P.eq[it.slot] = id;
   save(); openBag();
+}
+
+function exportGameSave() {
+  if (!P) return;
+  const blob = new Blob([JSON.stringify(P, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `wordhero_${P.name}_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+async function importGameSave(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || typeof d.name !== "string" || typeof d.lvl !== "number") throw new Error("存檔格式不正確");
+    const base = newSave(d.name);
+    P = Object.assign(base, d);
+    P.pet = Object.assign(base.pet, d.pet || {});
+    P.daily = Object.assign(base.daily, d.daily || {});
+    P.ach = Array.isArray(d.ach) ? d.ach : [];
+    save();
+    toast(`✅ 已載入「${P.name}」的冒險存檔！`);
+    openBag();
+  } catch (err) {
+    alert("匯入失敗：" + err.message);
+  } finally {
+    e.target.value = "";
+  }
 }
 
 // ---------- 商店 ----------
@@ -737,9 +921,31 @@ function buyChest() {
   if (P.gold < CHEST_PRICE) return;
   P.gold -= CHEST_PRICE;
   const it = rollItem(stats().luck);
-  const note = grantItem(it); save(); SFX.loot();
+  const note = grantItem(it);
+  const newAchs = checkAchievements(null);
+  save(); SFX.loot();
   openShop();
   $("shop-loot").innerHTML = lootHtml(it, note);
+  if (newAchs.length) toast(`🏆 解鎖成就：${newAchs[0].n}（💰+50）`);
+}
+
+// ---------- 成就徽章館 ----------
+function openAch() {
+  checkAchievements(null);
+  save();
+  const unlocked = new Set(P.ach || []);
+  $("ach-count").textContent = `${unlocked.size} / ${ACHIEVEMENTS.length}`;
+  $("ach-grid").innerHTML = ACHIEVEMENTS.map(a => {
+    const ok = unlocked.has(a.id);
+    return `<div class="ach-card ${ok ? "done" : "locked"}">
+      <span class="ae">${a.e}</span>
+      <div>
+        <div class="at">${esc(a.n)} ${ok ? "✅" : ""}</div>
+        <div class="ad">${esc(a.d)}</div>
+      </div>
+    </div>`;
+  }).join("");
+  show("s-ach");
 }
 
 // ---------- 啟動 ----------
